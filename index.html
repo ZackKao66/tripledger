@@ -748,7 +748,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-img";
+const APP_VER = "2026.12.13-w";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -2798,7 +2798,7 @@ function wishTab(t,ds){
   ${geo.length&&MO?`<div class="pmapwrap ${pmapMin()?"min":""}"><div id="pmapSlot" class="pmap"></div><div class="pmtools"><button id="pMin" aria-label="地圖大小">${ic(pmapMin()?"expand":"shrink")}</button><button id="pMapCfg" aria-label="地圖設定">${ic("gear")}</button></div></div>`:""}
   ${items.length?`<div class="ptl">${items.map(p=>`<div class="prow pitem" data-pid="${esc(p.id)}">${pcIcon(p.cat)}
       <div class="grow" style="min-width:0"><div class="pname">${esc(p.name)}</div>
-        <div class="tiny">${[p.note?esc(p.note):"",p.createdBy&&p.createdBy!==S.uid?`${esc(nameByUid(t,p.createdBy))} 想去`:""].filter(Boolean).join("・")}</div></div>
+        <div class="tiny">${p.note?esc(p.note):""}</div></div>
       ${RO()||!ds[0]?"":`<button class="pexp" data-sched="${esc(p.id)}">${ic("calendar")}排進行程</button>`}</div>`).join("")}</div>`
   :`<div class="empty" style="padding:32px 16px"><div class="t">想去清單</div>看到有興趣的餐廳、景點先存起來，旅伴也看得到，之後再決定哪天去</div>`}
   ${RO()?"":`<button class="btn line" id="pAddWish" style="margin-top:12px">${ic("plus")}新增想去的地點</button>`}`;
