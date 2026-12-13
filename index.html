@@ -795,9 +795,27 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 @media (prefers-color-scheme:dark){:root[data-skin="trip"]:not([data-theme="light"]) body[data-dest="ZA"]{--acc:#edc467;--acc-soft:#483c24;--on-acc:#3a2d0f;--pri-soft:#403623;--bg:#1f1c16;--surface:#302c24;--line:#433e36;--line2:#37332c;--kp-op:#494337;--hero-bg:#302c24;--kp:#37332c}}
 :root[data-skin="trip"] body[data-dest]{background:var(--cute-fl) right -34px bottom 120px/150px no-repeat fixed,var(--cute-fl) right 92px bottom 230px/46px no-repeat fixed,radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}
 @media (prefers-color-scheme:dark){:root[data-skin="trip"]:not([data-theme="light"]) body[data-dest]{background:radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}}:root[data-skin="trip"][data-theme="dark"] body[data-dest]{background:radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}
+/* ===== 開啟畫面：流光字「旅帳 TRAVEL LEDGER」 ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .5s ease,visibility .5s ease}
+#splash.out{opacity:0;visibility:hidden}
+#splash.out .spl-in{transform:scale(1.04);filter:blur(2px)}
+#splash .spl-in{display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .5s ease,filter .5s ease;animation:splIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash .spl-zh,#splash .spl-en{--b:var(--ink);--sh:var(--acc,#c9a46a);background:linear-gradient(105deg,var(--b) 0%,var(--b) 38%,var(--sh) 46%,#fff8e7 50%,var(--sh) 54%,var(--b) 62%,var(--b) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:splShine 1.9s cubic-bezier(.45,.05,.35,1) .25s infinite}
+#splash .spl-zh{font-size:64px;font-weight:800;letter-spacing:6px;line-height:1.1;padding-left:6px}
+#splash .spl-en{font-size:13px;font-weight:600;letter-spacing:.55em;padding-left:.55em;animation-delay:.4s;opacity:.85}
+#splash .spl-line{width:36px;height:1px;background:var(--sub);opacity:.35}
+@keyframes splShine{0%{background-position:100% 0}70%,100%{background-position:0 0}}
+@keyframes splIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .spl-zh,#splash .spl-en,#splash .spl-in{animation:none;background:none;color:var(--ink);-webkit-text-fill-color:var(--ink)}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true" data-notr translate="no"><div class="spl-in"><div class="spl-zh">旅帳</div><div class="spl-line"></div><div class="spl-en">TRAVEL LEDGER</div></div></div>
+<script>(function(){ var t0=Date.now(), done=false; try{ var sk=localStorage.getItem("tl_skin"), th=localStorage.getItem("tripsplit_theme"); if(sk) document.documentElement.setAttribute("data-skin",sk); if(th&&th!=="auto") document.documentElement.setAttribute("data-theme",th); }catch(e){}
+  function hide(){ if(done) return; done=true; var el=document.getElementById("splash"); if(!el) return; el.classList.add("out"); setTimeout(function(){ el.remove(); },600); }
+  window.__splashHide=function(){ var w=Math.max(0,1500-(Date.now()-t0)); setTimeout(hide,w); };
+  window.addEventListener("load",function(){ window.__splashHide(); }); setTimeout(hide,3500);
+  document.getElementById("splash").addEventListener("click",hide); })();</script>
 <div class="app" id="app"></div>
 <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
 <div class="mask center" id="dmask"><div class="dlg" id="dlg"></div></div>
@@ -900,7 +918,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-cty";
+const APP_VER = "2026.12.13-spl";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
