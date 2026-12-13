@@ -643,6 +643,49 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 
 .pflt{width:100%;font:inherit;color:inherit;background:var(--surface);border-radius:12px;margin:4px 0;text-align:left}
 .pflt .pname .i{width:15px;height:15px;vertical-align:-2px}
+/* ===== 配色風格（玫瑰奶霜／薰衣草霧／奶茶杏）：只換顏色，深淺色各一組 ===== */
+:root[data-skin="rose"]{--bg:#fbf3f1;--surface:#fffdfc;--ink:#4a2f37;--ink2:#664852;--sub:#a3878f;--line:#f0dee1;--line2:#f7ebed;--pri:#4a2f37;--pri-soft:#f9e7eb;--warm:#c0704f;--warm-soft:#fbece5;--red:#cf4459;--ok:#3d9a6c;--on-ink:#ffffff;--hero-bg:#fffdfc;--hero-fg:#4a2f37;--mask:rgba(74,47,55,.34);--kp:#fffdfc;--kp-op:#f9e7eb;--acc:#e07892;--acc-soft:#fbe3e9;--on-acc:#ffffff;color-scheme:light}
+:root[data-skin="rose"][data-theme="dark"]{--bg:#161113;--surface:#211a1d;--ink:#f7e9ed;--ink2:#e3cdd4;--sub:#b49aa3;--line:#352a2e;--line2:#2a2125;--pri:#f7e9ed;--pri-soft:#33262b;--warm:#f0a585;--warm-soft:#3a2720;--red:#ff8d9c;--ok:#74cf9e;--on-ink:#211a1d;--hero-bg:#211a1d;--hero-fg:#f7e9ed;--mask:rgba(0,0,0,.6);--kp:#2a2125;--kp-op:#33262b;--acc:#f08fa8;--acc-soft:#3d2730;--on-acc:#2a141b;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-skin="rose"]:not([data-theme="light"]){--bg:#161113;--surface:#211a1d;--ink:#f7e9ed;--ink2:#e3cdd4;--sub:#b49aa3;--line:#352a2e;--line2:#2a2125;--pri:#f7e9ed;--pri-soft:#33262b;--warm:#f0a585;--warm-soft:#3a2720;--red:#ff8d9c;--ok:#74cf9e;--on-ink:#211a1d;--hero-bg:#211a1d;--hero-fg:#f7e9ed;--mask:rgba(0,0,0,.6);--kp:#2a2125;--kp-op:#33262b;--acc:#f08fa8;--acc-soft:#3d2730;--on-acc:#2a141b;color-scheme:dark}}
+:root[data-skin="lav"]{--bg:#f6f3fb;--surface:#fffeff;--ink:#383050;--ink2:#53496b;--sub:#8f87a5;--line:#e6e0f1;--line2:#f0ecf7;--pri:#383050;--pri-soft:#eee8f8;--warm:#b8704f;--warm-soft:#f8ede6;--red:#cc4561;--ok:#3d9a6c;--on-ink:#ffffff;--hero-bg:#fffeff;--hero-fg:#383050;--mask:rgba(56,48,80,.34);--kp:#fffeff;--kp-op:#eee8f8;--acc:#9a7fd6;--acc-soft:#ece4fb;--on-acc:#ffffff;color-scheme:light}
+:root[data-skin="lav"][data-theme="dark"]{--bg:#121118;--surface:#1c1a24;--ink:#efeaf9;--ink2:#d6cfea;--sub:#a59fbb;--line:#2e2a3b;--line2:#25222f;--pri:#efeaf9;--pri-soft:#2b2739;--warm:#f0a585;--warm-soft:#3a2720;--red:#ff8d9c;--ok:#74cf9e;--on-ink:#1c1a24;--hero-bg:#1c1a24;--hero-fg:#efeaf9;--mask:rgba(0,0,0,.6);--kp:#25222f;--kp-op:#2b2739;--acc:#b9a2f0;--acc-soft:#2f2943;--on-acc:#1d1630;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-skin="lav"]:not([data-theme="light"]){--bg:#121118;--surface:#1c1a24;--ink:#efeaf9;--ink2:#d6cfea;--sub:#a59fbb;--line:#2e2a3b;--line2:#25222f;--pri:#efeaf9;--pri-soft:#2b2739;--warm:#f0a585;--warm-soft:#3a2720;--red:#ff8d9c;--ok:#74cf9e;--on-ink:#1c1a24;--hero-bg:#1c1a24;--hero-fg:#efeaf9;--mask:rgba(0,0,0,.6);--kp:#25222f;--kp-op:#2b2739;--acc:#b9a2f0;--acc-soft:#2f2943;--on-acc:#1d1630;color-scheme:dark}}
+:root[data-skin="tea"]{--bg:#f7f1ea;--surface:#fffcf8;--ink:#46362b;--ink2:#5f4b3e;--sub:#a08c7c;--line:#ebdfd3;--line2:#f3ebe2;--pri:#46362b;--pri-soft:#f1e6da;--warm:#b8663f;--warm-soft:#f8e8dc;--red:#c4473c;--ok:#3f8f5f;--on-ink:#ffffff;--hero-bg:#fffcf8;--hero-fg:#46362b;--mask:rgba(70,54,43,.34);--kp:#fffcf8;--kp-op:#f1e6da;--acc:#b88a6a;--acc-soft:#f3e5d8;--on-acc:#ffffff;color-scheme:light}
+:root[data-skin="tea"][data-theme="dark"]{--bg:#15120f;--surface:#201b17;--ink:#f4ebe2;--ink2:#ddd0c3;--sub:#b0a090;--line:#342c25;--line2:#29231e;--pri:#f4ebe2;--pri-soft:#312923;--warm:#f0a070;--warm-soft:#3a2a20;--red:#ff8a7d;--ok:#6fcf97;--on-ink:#201b17;--hero-bg:#201b17;--hero-fg:#f4ebe2;--mask:rgba(0,0,0,.6);--kp:#29231e;--kp-op:#312923;--acc:#d8ad8a;--acc-soft:#3a2e25;--on-acc:#2a1d13;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-skin="tea"]:not([data-theme="light"]){--bg:#15120f;--surface:#201b17;--ink:#f4ebe2;--ink2:#ddd0c3;--sub:#b0a090;--line:#342c25;--line2:#29231e;--pri:#f4ebe2;--pri-soft:#312923;--warm:#f0a070;--warm-soft:#3a2a20;--red:#ff8a7d;--ok:#6fcf97;--on-ink:#201b17;--hero-bg:#201b17;--hero-fg:#f4ebe2;--mask:rgba(0,0,0,.6);--kp:#29231e;--kp-op:#312923;--acc:#d8ad8a;--acc-soft:#3a2e25;--on-acc:#2a1d13;color-scheme:dark}}
+:root[data-skin] .btn:not(.line):not(.danger),
+:root[data-skin] .chip.on,
+:root[data-skin] .pill.k,
+:root[data-skin] .seg button.on,
+:root[data-skin] .statbar i,
+:root[data-skin] .iconpick button.on,
+:root[data-skin] .toggle.on,
+:root[data-skin] .aiprog i,
+:root[data-skin] .aibtn,
+:root[data-skin] .aiorb,
+:root[data-skin] .aiit:not(.off) .aick,
+:root[data-skin] .tmgrid button.on,
+:root[data-skin] .pdic.on,
+:root[data-skin] .bplus.plan,
+:root[data-skin] .aiic,
+:root[data-skin] .pqs button.on,
+:root[data-skin] .ssplit .sh,
+:root[data-skin] .sbar i,
+:root[data-skin] .sdv i.top,
+:root[data-skin] .scb i,
+:root[data-skin] .dots i.on,
+:root[data-skin] .pnext,
+:root[data-skin] .tchip.now,
+:root[data-skin] .curchips .chip.on,
+:root[data-skin] .daychips button.on,
+:root[data-skin] .coach,
+:root[data-skin] .hbar i{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc)!important}
+:root[data-skin] .btn:not(.line):not(.danger) .i{color:var(--on-acc)}
+:root[data-skin] .bnav button.on,:root[data-skin] .lnk{color:var(--acc)}
+:root[data-skin] .btn.line{background:var(--acc-soft)}
+:root[data-skin] .daychips button.on,:root[data-skin] .daychips button.on *{color:var(--on-acc)!important}
+:root[data-skin] body{background:radial-gradient(1200px 600px at 10% -10%,var(--acc-soft),transparent 60%),var(--bg);background-attachment:fixed}
+.skinpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.skinpick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:16px;background:var(--surface);border:2px solid transparent;color:var(--ink);font-size:13px;font-weight:600}.skinpick button.on{border-color:var(--acc,var(--ink))}.skinpick .sk{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:grid;place-items:center}.skinpick .sk i{width:18px;height:18px;border-radius:50%;display:block}
 </style>
 </head>
 <body>
@@ -748,7 +791,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-lux";
+const APP_VER = "2026.12.13-skin";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -948,7 +991,22 @@ function undoDelete(tid,e,label="已刪除"){ toast(label,{label:"復原",fn:asy
 /* 主題 */
 const THEMES=["auto","light","dark"], THEME_N={auto:"跟隨系統",light:"淺色",dark:"深色"};
 function getTheme(){try{return localStorage.getItem("tripsplit_theme")||"auto"}catch(e){return "auto"}}
-function applyTheme(m){ if(m==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",m); syncThemeColor(); }
+const SKINS=[["","經典黑白","#f5f4f0","#141414"],["rose","玫瑰奶霜","#fbe3e9","#e07892"],["lav","薰衣草霧","#ece4fb","#9a7fd6"],["tea","奶茶杏","#f3e5d8","#b88a6a"]];
+function getSkin(){ try{ return localStorage.getItem("tl_skin")||""; }catch(e){ return ""; } }
+function applyTheme(m){ if(m==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",m);
+  const sk=getSkin(); if(sk) document.documentElement.setAttribute("data-skin",sk); else document.documentElement.removeAttribute("data-skin"); syncThemeColor(); }
+function lookSheet(){
+  const th=getTheme(), sk=getSkin();
+  openSheet(`<h3>外觀</h3>
+    <label class="l" style="margin-top:0">配色風格</label>
+    <div class="skinpick">${SKINS.map(([k,n,a,b])=>`<button data-skn="${k}" class="${k===sk?"on":""}"><span class="sk" style="background:${a}"><i style="background:${b}"></i></span>${n}</button>`).join("")}</div>
+    <label class="l">深淺色</label>
+    <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${THEMES.map(k=>`<button data-thm="${k}" class="${k===th?"on":""}">${THEME_N[k]}</button>`).join("")}</div>
+    <div class="tiny" style="margin-top:10px">配色風格只換這支手機的顏色，不會影響旅伴。選「跟隨系統」時，晚上會自動換成同色系的深色版。</div>
+    <button class="btn line" style="margin-top:18px" onclick="closeSheet()">完成</button>`);
+  $$("[data-skn]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("tl_skin",b.dataset.skn); }catch(e){} applyTheme(getTheme()); render(); lookSheet(); });
+  $$("[data-thm]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("tripsplit_theme",b.dataset.thm); }catch(e){} applyTheme(b.dataset.thm); render(); lookSheet(); });
+}
 function syncThemeColor(){ try{ const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||getComputedStyle(document.body).backgroundColor; document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.setAttribute("content",bg)); }catch(e){} }
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(syncThemeColor,50)); }catch(e){}
 function cycleTheme(){ const m=THEMES[(THEMES.indexOf(getTheme())+1)%3]; try{localStorage.setItem("tripsplit_theme",m)}catch(e){} applyTheme(m); toast("外觀："+THEME_N[m]); }
@@ -1665,7 +1723,7 @@ function bindHome(){
   $$("[data-trip]").forEach(el=>el.onclick=()=>openTrip(el.dataset.trip));
   $("#newTrip")&&($("#newTrip").onclick=()=>tripSheet());
   $("#showRates")&&($("#showRates").onclick=ratesSheet);
-  $("#themeBtn")&&($("#themeBtn").onclick=cycleTheme);
+  $("#themeBtn")&&($("#themeBtn").onclick=lookSheet);
   $("#meBtn")&&($("#meBtn").onclick=profileSheet);
   $("#gLogin")&&($("#gLogin").onclick=signIn);
   $("#gXfer")&&($("#gXfer").onclick=()=>xferUseSheet());
@@ -4111,9 +4169,9 @@ function setTab(t){
     <label class="l">自訂項目</label>
     <div>${(t.customCats||[]).map(c=>`<span class="chip">${ic(c.icon)}${esc(c.name)}${RO()?"":`<button data-delc="${esc(c.id)}" style="margin-left:2px;color:var(--sub);display:grid" aria-label="刪除">${ic("x")}</button>`}</span>`).join("")}
     ${RO()?"":`<button class="chip add" id="addCatSet">${ic("plus")}新增項目</button>`}</div>`)}
-  ${sec("look","外觀",`${(t.theme||"auto")==="classic"?"不顯示國家色":`${esc(t.country)}國家色點`}・${THEME_N[getTheme()]}`,`
+  ${sec("look","外觀",`${(t.theme||"auto")==="classic"?"不顯示國家色":`${esc(t.country)}國家色點`}・${(SKINS.find(x=>x[0]===getSkin())||SKINS[0])[1]}`,`
     <div class="themepick" style="grid-template-columns:1fr 1fr">${[["auto",`${esc(t.country)}國家色點`,FLAG[t.iso]?"sw-"+t.iso:"sw-classic"],["classic","不顯示國家色","sw-classic"]].map(([k,n,sw])=>`<button data-th="${k}" class="${((t.theme||"auto")==="classic"?"classic":"auto")===k?"on":""}" ${ro}><div class="sw ${sw}"></div><span>${n}</span></button>`).join("")}</div>
-    <div class="row" style="margin-top:14px"><span class="grow">深色模式：${THEME_N[getTheme()]}</span><button class="btn sm line" id="themeBtn2">${ic("moon")}切換</button></div>`)}
+    <div class="row" style="margin-top:14px"><span class="grow">配色：${(SKINS.find(x=>x[0]===getSkin())||SKINS[0])[1]}・${THEME_N[getTheme()]}</span><button class="btn sm line" id="themeBtn2">${ic("moon")}更換</button></div>`)}
   <div class="setg">${ic("download")}資料</div>
   ${sec("data","匯率與備份",`臺銀牌告 ${esc(S.rates.updatedAt)}`,`
     <div class="row"><span class="grow tiny">現金用現金賣出價、刷卡用即期賣出價加手續費</span><button class="btn sm line" id="showRates">匯率表</button></div>
@@ -4192,7 +4250,7 @@ function bindTrip(t){
   $("#feedAll")&&($("#feedAll").onclick=()=>feedSheet(t));
   $("#feedX")&&($("#feedX").onclick=()=>{S.feedHidden[t.id]=true;render()});
   $("#imgSettle")&&($("#imgSettle").onclick=async()=>{ const b=$("#imgSettle"); b.disabled=true; try{await settleImage(t)}catch(e){toast("圖卡產生失敗")} b.disabled=false; });
-  $("#themeBtn2")&&($("#themeBtn2").onclick=()=>{cycleTheme();render()});
+  $("#themeBtn2")&&($("#themeBtn2").onclick=lookSheet);
   $$("[data-tab]").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
   $("#addExp")&&($("#addExp").onclick=()=>{ if(S.tab==="plan"){ hideFabTip(); planFab(t); } else expSheet(t); });
   $("#fabTipX")&&($("#fabTipX").onclick=hideFabTip);
