@@ -795,26 +795,41 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 @media (prefers-color-scheme:dark){:root[data-skin="trip"]:not([data-theme="light"]) body[data-dest="ZA"]{--acc:#edc467;--acc-soft:#483c24;--on-acc:#3a2d0f;--pri-soft:#403623;--bg:#1f1c16;--surface:#302c24;--line:#433e36;--line2:#37332c;--kp-op:#494337;--hero-bg:#302c24;--kp:#37332c}}
 :root[data-skin="trip"] body[data-dest]{background:var(--cute-fl) right -34px bottom 120px/150px no-repeat fixed,var(--cute-fl) right 92px bottom 230px/46px no-repeat fixed,radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}
 @media (prefers-color-scheme:dark){:root[data-skin="trip"]:not([data-theme="light"]) body[data-dest]{background:radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}}:root[data-skin="trip"][data-theme="dark"] body[data-dest]{background:radial-gradient(1100px 560px at 0% -10%,var(--acc-soft),transparent 62%),var(--bg)}
-/* ===== 開啟畫面：流光字「旅帳 TRAVEL LEDGER」 ===== */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .5s ease,visibility .5s ease}
+/* ===== 開啟畫面：雲霧飄過＋慢速流光字「旅帳 TRAVEL LEDGER」 ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  --cl:rgba(255,255,255,.92);--sky1:color-mix(in srgb,var(--acc,#b9c6d6) 22%,#eef1f5);--sky2:var(--bg);
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 72%);transition:opacity .9s ease,visibility .9s ease}
+:root[data-theme="dark"] #splash{--cl:rgba(255,255,255,.075);--sky1:color-mix(in srgb,var(--acc,#3a4250) 18%,#14161b)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--cl:rgba(255,255,255,.075);--sky1:color-mix(in srgb,var(--acc,#3a4250) 18%,#14161b)}}
 #splash.out{opacity:0;visibility:hidden}
-#splash.out .spl-in{transform:scale(1.04);filter:blur(2px)}
-#splash .spl-in{display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .5s ease,filter .5s ease;animation:splIn .7s cubic-bezier(.2,.8,.2,1) both}
-#splash .spl-zh,#splash .spl-en{--b:var(--ink);--sh:var(--acc,#c9a46a);background:linear-gradient(105deg,var(--b) 0%,var(--b) 38%,var(--sh) 46%,#fff8e7 50%,var(--sh) 54%,var(--b) 62%,var(--b) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:splShine 1.9s cubic-bezier(.45,.05,.35,1) .25s infinite}
-#splash .spl-zh{font-size:64px;font-weight:800;letter-spacing:6px;line-height:1.1;padding-left:6px}
-#splash .spl-en{font-size:13px;font-weight:600;letter-spacing:.55em;padding-left:.55em;animation-delay:.4s;opacity:.85}
-#splash .spl-line{width:36px;height:1px;background:var(--sub);opacity:.35}
-@keyframes splShine{0%{background-position:100% 0}70%,100%{background-position:0 0}}
-@keyframes splIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash .spl-zh,#splash .spl-en,#splash .spl-in{animation:none;background:none;color:var(--ink);-webkit-text-fill-color:var(--ink)}}
+#splash.out .spl-in{transform:scale(1.03);filter:blur(4px);opacity:0}
+#splash .cl{position:absolute;left:0;width:520px;height:190px;pointer-events:none;filter:blur(16px);opacity:0;
+  background:radial-gradient(42% 52% at 30% 62%,var(--cl) 0 58%,transparent 72%),radial-gradient(34% 58% at 54% 42%,var(--cl) 0 56%,transparent 72%),radial-gradient(30% 46% at 76% 64%,var(--cl) 0 56%,transparent 72%),radial-gradient(60% 34% at 52% 78%,var(--cl) 0 60%,transparent 74%);
+  animation:clDrift var(--d,9s) linear var(--dl,0s) both}
+#splash .cl.c1{top:14%;--d:10s;--dl:-2.5s;transform:scale(1.1)}
+#splash .cl.c2{top:33%;--d:13s;--dl:-6s;width:620px;height:220px}
+#splash .cl.c3{top:56%;--d:11s;--dl:-1s;width:440px;height:160px}
+#splash .cl.c4{top:72%;--d:15s;--dl:-8s;width:700px;height:240px}
+#splash .cl.c5{top:2%;--d:16s;--dl:-11s;width:560px}
+@keyframes clDrift{0%{transform:translateX(-110%);opacity:0}12%{opacity:var(--o,.95)}88%{opacity:var(--o,.95)}100%{transform:translateX(110vw);opacity:0}}
+#splash .spl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;transition:transform .9s ease,filter .9s ease,opacity .9s ease}
+#splash .spl-zh,#splash .spl-en{--b:var(--ink);--sh:var(--acc,#c9a46a);background:linear-gradient(105deg,var(--b) 0%,var(--b) 36%,var(--sh) 45%,#fffaf0 50%,var(--sh) 55%,var(--b) 64%,var(--b) 100%);background-size:320% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#splash .spl-zh{font-size:66px;font-weight:800;line-height:1.1;letter-spacing:8px;padding-left:8px;animation:zhIn 1.6s cubic-bezier(.2,.7,.1,1) .15s both,splShine 3.2s cubic-bezier(.45,.05,.3,1) .9s infinite}
+#splash .spl-en{font-size:13px;font-weight:600;letter-spacing:.55em;padding-left:.55em;opacity:.85;animation:enIn 1.6s cubic-bezier(.2,.7,.1,1) .55s both,splShine 3.2s cubic-bezier(.45,.05,.3,1) 1.35s infinite}
+#splash .spl-line{width:40px;height:1px;background:var(--sub);opacity:0;animation:lnIn 1.2s ease .8s both}
+@keyframes splShine{0%{background-position:100% 0}62%,100%{background-position:0 0}}
+@keyframes zhIn{from{opacity:0;filter:blur(10px);letter-spacing:22px;transform:translateY(6px)}to{opacity:1;filter:blur(0);letter-spacing:8px;transform:none}}
+@keyframes enIn{from{opacity:0;filter:blur(6px);letter-spacing:1.1em}to{opacity:.85;filter:blur(0);letter-spacing:.55em}}
+@keyframes lnIn{from{opacity:0;width:0}to{opacity:.35;width:40px}}
+@media (prefers-reduced-motion:reduce){#splash .cl{display:none}#splash .spl-zh,#splash .spl-en,#splash .spl-line{animation:none;background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true" data-notr translate="no"><div class="spl-in"><div class="spl-zh">旅帳</div><div class="spl-line"></div><div class="spl-en">TRAVEL LEDGER</div></div></div>
+<div id="splash" aria-hidden="true" data-notr translate="no"><i class="cl c5"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><div class="spl-in"><div class="spl-zh">旅帳</div><div class="spl-line"></div><div class="spl-en">TRAVEL LEDGER</div></div></div>
 <script>(function(){ var t0=Date.now(), done=false; try{ var sk=localStorage.getItem("tl_skin"), th=localStorage.getItem("tripsplit_theme"); if(sk) document.documentElement.setAttribute("data-skin",sk); if(th&&th!=="auto") document.documentElement.setAttribute("data-theme",th); }catch(e){}
-  function hide(){ if(done) return; done=true; var el=document.getElementById("splash"); if(!el) return; el.classList.add("out"); setTimeout(function(){ el.remove(); },600); }
-  window.__splashHide=function(){ var w=Math.max(0,1500-(Date.now()-t0)); setTimeout(hide,w); };
-  window.addEventListener("load",function(){ window.__splashHide(); }); setTimeout(hide,3500);
+  function hide(){ if(done) return; done=true; var el=document.getElementById("splash"); if(!el) return; el.classList.add("out"); setTimeout(function(){ el.remove(); },950); }
+  window.__splashHide=function(){ var w=Math.max(0,2800-(Date.now()-t0)); setTimeout(hide,w); };
+  window.addEventListener("load",function(){ window.__splashHide(); }); setTimeout(hide,5000);
   document.getElementById("splash").addEventListener("click",hide); })();</script>
 <div class="app" id="app"></div>
 <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
@@ -918,7 +933,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-spl";
+const APP_VER = "2026.12.13-spl2";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
