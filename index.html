@@ -579,6 +579,7 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+.phours{display:flex;align-items:center;gap:4px;margin-top:2px}.phours svg.i{width:13px;height:13px;flex:none;opacity:.7}
 .pact{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FBEAF0;color:#993556;white-space:nowrap}
 [data-theme="dark"] .pact{background:#3a2430;color:#f2b8cc}
 #plAct{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -747,7 +748,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-car";
+const APP_VER = "2026.12.13-oh";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -810,7 +811,7 @@ const P = {
   wrain:'<path d="M7 14.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 14.5zM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>',
   wsnow:'<path d="M7 14.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 14.5zM8 18.5h.01M12 20.5h.01M16 18.5h.01M10 21.5h.01M14 21.5h.01"/>',
   wstorm:'<path d="M7 14.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 14.5zM12.5 15.5l-2 3.5h3l-2 3.5"/>',
-  umb:'<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0M12 3v0"/>', hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 7.5V12l3 2"/>', walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M9.5 21l2.5-6.5 2.5 2.5V21M12 14.5l1-5.5 3 3 3 1M13 9l-3.5 1.5L8 14"/>', nav:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+  umb:'<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0M12 3v0"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 7.5V12l3 2"/>', walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M9.5 21l2.5-6.5 2.5 2.5V21M12 14.5l1-5.5 3 3 3 1M13 9l-3.5 1.5L8 14"/>', nav:'<path d="M3 11 21 3l-8 18-2-8z"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M20.5 16 15 11l-9 8.5"/>', sharei:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
   food:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 0-3.5 2.5-3.5 6s1.5 4 3.5 4"/>',
   traffic:'<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 13.2h.01M15.5 13.2h.01M8 16l-2 4M16 16l2 4"/>',
@@ -1824,7 +1825,7 @@ const HELP=[
  ["kitty","公費",`<p>在「設定 › 公費」開啟並指定保管人。大家先繳一筆錢給保管人，記帳時付款人選「公費」就會從公費扣。</p><p>朋友先代墊、要公費還他：記帳時到「更多選項」選付款人，再開「由公費報銷」。保管人把錢還給他之後按「已還」，公費餘額就會扣掉。</p><p>公費金額一律以當地貨幣顯示，台幣小字是參考換算。剩不到 15% 時會提醒，旅程結束時多退少補。</p>`],
  ["cash","錢包與外幣現金",`<p>在「錢包」記下你換了多少外幣。用現金付款時會自動扣，也會用你實際換到的匯率算台幣，比牌告更準。剩不到 15% 時會提醒你再換匯或改刷卡；支出超過換匯紀錄時，代表可能有漏記的換匯。</p>`],
  ["card","信用卡對帳",`<p>刷卡金額一開始是用匯率估的。收到信用卡帳單後，到「統計 › 信用卡對帳」逐筆填入實際扣款的台幣金額，分帳和統計會立刻更新；留空就維持估算。旅程結束後，明細頁也會提醒你。</p>`],
- ["plan","行程",`<p>在「行程」頁按「新增行程 › 手動新增地點」，可以搜尋景點、餐廳，或貼上 Google 地圖的分享連結（在 Google 地圖按「分享 › 複製連結」）。中文找不到時會自動用 AI 辨識。</p><p>要先在「設定 › 旅程資訊」填好出發和回國日期，才能按天排行程。按住右側的拖曳圖示可以調整順序；地點也可以「複製到其他天」。</p><p>點開地點按「用 LINE 分享位置」，可以把地點和 Google 地圖連結傳給朋友；旅行當天的下一站也有「LINE 傳位置」快捷按鈕。每個地點也可以填訂位代號和連結，到現場點一下就能出示。天數列最右邊的「全覽」可以看整趟行程地圖，每天一個顏色。</p>`],
+ ["plan","行程",`<p>營業時間：選好地點後會自動從免費地圖資料（OpenStreetMap）找營業時間。找得到就顯示在行程裡，排的時間如果還沒開、已打烊或那天公休，會用橘色、紅色提醒。小店常常沒有資料，可以自己填，例如「11:00-22:00 週三公休」。營業時間以店家公告為準。</p><p>在「行程」頁按「新增行程 › 手動新增地點」，可以搜尋景點、餐廳，或貼上 Google 地圖的分享連結（在 Google 地圖按「分享 › 複製連結」）。中文找不到時會自動用 AI 辨識。</p><p>要先在「設定 › 旅程資訊」填好出發和回國日期，才能按天排行程。按住右側的拖曳圖示可以調整順序；地點也可以「複製到其他天」。</p><p>點開地點按「用 LINE 分享位置」，可以把地點和 Google 地圖連結傳給朋友；旅行當天的下一站也有「LINE 傳位置」快捷按鈕。每個地點也可以填訂位代號和連結，到現場點一下就能出示。天數列最右邊的「全覽」可以看整趟行程地圖，每天一個顏色。</p>`],
  ["stay","航班、住宿與交通",`<p>有租車？在「設定 › 租車」或「航班、住宿與交通」新增，填取車、還車的日期、時間和營業所。當天行程會自動出現「取車」「還車」並算出交通時間，租車期間的交通方式會自動改成開車。也可以在行程頁點那天的交通方式，直接選「這天取車」或「這天還車」。</p><p>想先去飯店放行李或 Check-in？在行程裡點「回 飯店名稱」那一列，選「放行李」、「Check-in」或「Check-out」，就會加進當天行程並算出交通時間。新增地點時，上方也會列出這趟的住宿可以直接選。</p><p>點行程頁上方的「住宿與交通」列，可以記下航班（航班號碼、起降機場和時間、航廈、訂位代號）。輸入航班號碼、選好日期後按「AI 帶入機場和時間」會自動填好，時間請再對照機票確認，當天的行程會自動出現航班卡：去程在最上面、回程在最下面，點一下就能出示訂位代號。</p><p>住宿填入住、退房日期後，每天的行程會自動從飯店出發、最後回飯店。也可以填訂房代號和訂單連結，飯店那一列點一下就能出示給櫃台。</p><p>交通方式（依距離自動、開車、大眾運輸、步行為主、計程車）設定一次就套用整趟，交通時間會依此計算；某一天不一樣（例如還車後改搭電車），可以在那天的標題旁單獨修改。剛落地或要去租車的那天，可以「設定今天的出發地」，例如機場或租車點。</p>`],
  ["ai","AI 排行程",`<p>按「新增行程 › AI 幫我排」，選好日期、喜好、步調和其他需求，AI 會推薦順路的景點和餐廳，你勾選確認後才會加入。</p><p>由 Google Gemini 產生，只會送出目的地、日期和喜好，不含任何帳目。其他需求寫短一點、具體一點（例如：想吃燒肉、下午去海邊）效果最好。</p>`],
  ["move","換手機與備份",`<p>測試完想正式開始？到「設定」最下面按「清空帳目（保留旅程和旅伴）」，可以選擇只清帳目，或連行程、航班住宿一起清掉。只有旅程建立者看得到這個按鈕。</p><p>免登入角色的資料跟著這支手機的瀏覽器。要搬到主畫面 App 或新手機，到大頭貼頁按「搬到主畫面 App／換手機」取得轉移碼，30 分鐘內在另一邊輸入。</p><p>想永久保險，可以「綁定 Google」，之後任何手機用同一個 Google 登入就能找回全部旅程，旅伴不受影響。</p><p>旅程的「設定 › 匯率與備份」可以匯出備份檔，之後在大頭貼頁「匯入備份檔」還原（不含收據照片）。</p>`],
@@ -2708,6 +2709,52 @@ function guessCat(name,osm){
 const STAYS=[[0,"不填"],[15,"15 分"],[30,"30 分"],[45,"45 分"],[60,"1 小時"],[90,"1.5 小時"],[120,"2 小時"],[180,"3 小時"],[240,"半天"]];
 const stayTxt=m=>m?(m<60?`${m} 分`:m%60?`${(m/60).toFixed(1)} 小時`:`${m/60} 小時`):"";
 const hav=(a,b)=>{ const R=6371,r=x=>x*Math.PI/180; const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng); const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+/* 營業時間：OpenStreetMap opening_hours 格式（例如 "Mo-Fr 11:00-22:00; Su off"），也接受「11:00-22:00 週三公休」 */
+const OH_D=["Su","Mo","Tu","We","Th","Fr","Sa"], OH_ZH={"日":"Su","天":"Su","一":"Mo","二":"Tu","三":"We","四":"Th","五":"Fr","六":"Sa"};
+function ohNorm(raw){ let x=String(raw||"").trim(); if(!x) return "";
+  x=x.replace(/[：]/g,":").replace(/[～〜~－—–]/g,"-").replace(/，|、/g,",").replace(/；/g,";");
+  const offs=[]; x=x.replace(/(?:每?週|周|星期|禮拜)([一二三四五六日天,]+)(?:公休|休息|店休|休)/g,(m,d)=>{ offs.push(d.split("").map(c=>OH_ZH[c]).filter(Boolean).join(",")); return ""; });
+  x=x.replace(/(?:每?週|周|星期|禮拜)([一二三四五六日天])\s*(?:-|至|到)\s*(?:週|周|星期|禮拜)?([一二三四五六日天])/g,(m,a,b)=>`${OH_ZH[a]}-${OH_ZH[b]} `).replace(/(?:每?週|周|星期|禮拜)([一二三四五六日天,]+)/g,(m,d)=>d.split("").map(c=>OH_ZH[c]).filter(Boolean).join(",")+" ");
+  x=x.replace(/全天|24\s*小時|24\s*h/gi,"00:00-24:00").replace(/\s+/g," ").trim().replace(/^[;,\s]+|[;,\s]+$/g,"");
+  return [x,...offs.filter(Boolean).map(d=>d+" off")].filter(Boolean).join("; ");
+}
+function ohDay(raw,date){ const str=ohNorm(raw); if(!str||!date) return null;
+  if(/^24\/7$/.test(str)) return {open:true,r:[[0,1440]]};
+  const dow=new Date(date+"T12:00").getDay(); let res=null, any=false;
+  for(let rule of str.split(/\s*;\s*/)){ rule=rule.trim(); if(!rule) continue; if(/\bPH\b|\bSH\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|week|\|\||easter|sunrise|sunset/i.test(rule)) continue;
+    let m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)\s*(.*)$/), days=null, rest=rule;
+    if(m){ days=new Set(); m[1].split(",").map(z=>z.trim()).filter(Boolean).forEach(z=>{ const [a,b]=z.split(/\s*-\s*/); const ia=OH_D.indexOf(a), ib=OH_D.indexOf(b||a); if(ia<0||ib<0) return; for(let k=ia;;k=(k+1)%7){ days.add(k); if(k===ib) break; } }); rest=m[2].trim(); }
+    if(days&&!days.size) continue;
+    if(/^(off|closed)$/i.test(rest)){ any=true; if(!days||days.has(dow)) res={open:false,r:[]}; continue; }
+    const tr=[...rest.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?/g)].map(q=>{ const a=+q[1]*60+ +q[2]; let b=+q[3]*60+ +q[4]; if(b<=a) b+=1440; return [a,b]; });
+    if(!tr.length) continue; any=true; if(!days||days.has(dow)) res={open:true,r:tr}; }
+  return any?(res||{open:false,r:[]}):null;
+}
+const ohFmt=r=>r.map(([a,b])=>`${fromMinExact(a%1440)}–${b===1440?"24:00":fromMinExact(b%1440)}`).join("、");
+/* 行程時間和營業時間比對：回傳要顯示的文字 */
+function ohNote(p,day){ if(!p.hours||!day||!/^\d{4}-/.test(day)) return "";
+  const d=ohDay(p.hours,day); if(!d) return `<span>營業 ${esc(String(p.hours).slice(0,40))}</span>`;
+  if(!d.open) return d.unknown?"":`<span style="color:var(--red);font-weight:600">這天公休</span>`;
+  const t=toMin(p.time), txt=`營業 ${ohFmt(d.r)}`; if(t==null) return `<span>${txt}</span>`;
+  const st=p.stay||0, ok=d.r.some(([a,b])=>t>=a&&t+Math.min(st,30)<=b);
+  if(ok){ const end=d.r.find(([a,b])=>t>=a&&t<b); return end&&st&&t+st>end[1]?`<span style="color:var(--warm)">${txt}・${fromMinExact(end[1]%1440)} 打烊，停留可能不夠</span>`:`<span>${txt}</span>`; }
+  const first=d.r[0][0]; return `<span style="color:var(--warm);font-weight:600">${txt}・${t<first?"抵達時可能還沒開":"抵達時可能已打烊"}</span>`; }
+/* 從 OpenStreetMap 找附近同名店家的營業時間（免費，不需金鑰） */
+const ohSim=(a,b)=>{ a=String(a||"").toLowerCase(); b=String(b||"").toLowerCase(); if(!a||!b) return 0; if(a.includes(b)||b.includes(a)) return 3;
+  const ca=a.match(/[぀-ヿ㐀-鿿]/g)||[], n=ca.filter(c=>b.includes(c)).length; if(n>=2) return 2; const wa=a.split(/[^a-z0-9]+/).filter(w=>w.length>2); return wa.some(w=>b.includes(w))?1:0; };
+async function ohLookup(list){ /* list: [{key,name,lat,lng}] → {key:{hours,name}} */
+  const L=list.filter(x=>isFinite(x.lat)&&isFinite(x.lng)).slice(0,25); if(!L.length) return {};
+  const q=`[out:json][timeout:20];(${L.map(x=>`nwr(around:90,${x.lat.toFixed(6)},${x.lng.toFixed(6)})["opening_hours"];`).join("")});out tags center 300;`;
+  let js=null; for(const u of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){ try{ const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"content-type":"application/x-www-form-urlencoded"}}); if(r.ok){ js=await r.json(); break; } }catch(e){} }
+  if(!js) throw new Error("net");
+  const els=(js.elements||[]).map(e=>({lat:e.lat??e.center?.lat,lng:e.lon??e.center?.lon,oh:e.tags?.opening_hours,names:[e.tags?.name,e.tags?.["name:zh"],e.tags?.["name:zh-Hant"],e.tags?.["name:ja"],e.tags?.["name:en"],e.tags?.brand,e.tags?.["brand:zh"]].filter(Boolean)})).filter(e=>e.oh&&isFinite(e.lat));
+  const out={};
+  for(const x of L){ let best=null, bs=-1;
+    for(const e of els){ const d=hav(x,e)*1000; if(d>90) continue; const sim=Math.max(0,...e.names.map(n=>ohSim(x.name,n))); const sc=sim*100-d; if(sim>0&&sc>bs){ bs=sc; best=e; } }
+    if(!best){ const near=els.map(e=>({e,d:hav(x,e)*1000})).filter(z=>z.d<=20).sort((a,b)=>a.d-b.d); if(near.length===1) best=near[0].e; }
+    out[x.key]=best?{hours:best.oh,name:best.names[0]||""}:null; }
+  return out;
+}
 const TMODES=[["","依距離自動","route"],["drive","開車","car"],["transit","大眾運輸","traffic"],["walk","步行為主","walk"],["taxi","計程車","car"]];
 const carsOf=t=>(t.cars||[]).filter(c=>c&&c.pick?.date).sort((a,b)=>(a.pick.date+(a.pick.time||"")).localeCompare(b.pick.date+(b.pick.time||"")));
 const carDay=(t,day)=>day&&/^\d{4}-/.test(day)&&carsOf(t).some(c=>c.autoCar!==false&&day>=c.pick.date&&day<=(c.drop?.date||c.pick.date));
@@ -3196,8 +3243,8 @@ async function gpResolve(x){
 async function geoSearch(q,iso,limit=6,useAI=true){
   { const gp=await gpSearch(q,iso); if(gp&&gp.length) return gp.slice(0,limit); }
   const lang=LANG==="en"?"en":"zh-TW,zh,en";
-  const nom=async cc=>{ try{ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=${limit}&accept-language=${lang}${cc}&q=${encodeURIComponent(q)}`); const js=await r.json();
-    return js.map(x=>({name:x.name||String(x.display_name).split(",")[0],addr:String(x.display_name).split(",").slice(1,4).join(",").trim(),lat:+x.lat,lng:+x.lon,osm:{category:x.category,type:x.type}})); }catch(e){ return null; } };
+  const nom=async cc=>{ try{ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&limit=${limit}&accept-language=${lang}${cc}&q=${encodeURIComponent(q)}`); const js=await r.json();
+    return js.map(x=>({name:x.name||String(x.display_name).split(",")[0],addr:String(x.display_name).split(",").slice(1,4).join(",").trim(),lat:+x.lat,lng:+x.lon,oh:x.extratags?.opening_hours||"",osm:{category:x.category,type:x.type}})); }catch(e){ return null; } };
   const cc=iso&&/^[A-Z]{2}$/.test(iso)?`&countrycodes=${iso.toLowerCase()}`:"";
   let res=await nom(cc); if(res===null) throw new Error("net");
   if(!res.length&&!cc) res=[];
@@ -3363,7 +3410,7 @@ function planTab(t){
     <div class="prow pitem ${p.id===nextId?"next":""}" data-pid="${esc(p.id)}">
       <div class="ptc num">${p.time?esc(p.time):`<span class="ptd"></span>`}</div>${pcIcon(p.cat)}
       <div class="grow" style="min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pname">${esc(p.name)}</span>${p.act&&!String(p.name).startsWith(hactN(p.act))?`<span class="pact">${hactN(p.act)}</span>`:""}${p.id===nextId?`<span class="pnext">下一站</span>`:""}</div>
-        <div class="tiny">${[p.stay?`停留 ${stayTxt(p.stay)}`:"",p.note?esc(p.note):"",p.geo?"":`<span style="color:var(--warm)">未設定位置</span>`].filter(Boolean).join("・")}</div>
+        <div class="tiny">${[p.stay?`停留 ${stayTxt(p.stay)}`:"",p.note?esc(p.note):"",p.geo?"":`<span style="color:var(--warm)">未設定位置</span>`].filter(Boolean).join("・")}</div>${p.hours?`<div class="tiny phours">${ic("clock")}${ohNote(p,day)}</div>`:""}
         ${p.bk?`<button class="bkchip" data-bk="${esc(p.id)}">${ic("receipt")}<span>${p.bk.code?esc(p.bk.code):"訂位資料"}</span></button>`:""}
         ${(()=>{ const ex=!RO()&&isToday&&(p.id===nextId||(toMin(p.time)!=null&&toMin(p.time)<=nowM)); const sh=p.id===nextId&&(p.geo||p.place);
           return ex||sh?`<div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${ex?`<button class="pexp" data-pexp="${esc(p.id)}">${ic("plus")}記一筆</button>`:""}${sh?`<button class="pexp pline" data-pshare="${esc(p.id)}">${ic("chat")}LINE 傳位置</button>`:""}</div>`:""; })()}</div>
@@ -3408,7 +3455,15 @@ function wishChips(t,ds){
   const day=curPlanDay(t), cnt=d=>Object.values(S.plan||{}).filter(p=>(p.day||"")===d).length, wn=cnt("wish");
   return `<div class="daychips"><button data-pday="wish" class="wishchip ${day==="wish"?"on":""}"><b>${ic("heart")}想去</b><small class="num">${wn?wn+" 個":"清單"}</small></button>${ds.length>1||ds[0]?ds.map((d,i)=>`<button data-pday="${d}" class="${d===day?"on":""}"><b>第 ${i+1} 天</b><small class="num">${d?d.slice(5).replace("-","/"):""}${cnt(d)?`・${cnt(d)}`:""}</small>${d?wxChip(t,d):""}</button>`).join(""):`<button data-pday="${ds[0]}" class="${day!=="wish"?"on":""}"><b>行程</b><small>${cnt(ds[0])||""}</small></button>`}${ds.length>1&&Object.values(S.plan||{}).some(p=>p.geo&&ds.includes(p.day))?`<button id="pOv" class="ovchip"><b>${ic("map")}全覽</b><small>整趟地圖</small></button>`:""}</div>`;
 }
+const OH_TRIED=new Set();
+async function ohAutoDay(t,day){ if(RO()||!day||day==="wish") return; const its=planItems(t,day).filter(p=>p.geo&&p.hours===undefined&&!OH_TRIED.has(p.id)&&p.cat!=="hotel"&&p.cat!=="airport"&&p.cat!=="transit");
+  if(!its.length) return; its.forEach(p=>OH_TRIED.add(p.id));
+  let r; try{ r=await ohLookup(its.map(p=>({key:p.id,name:p.name,lat:p.geo.lat,lng:p.geo.lng}))); }catch(e){ its.forEach(p=>OH_TRIED.delete(p.id)); return; }
+  let n=0; for(const p0 of its){ const cur=(S.plan||{})[p0.id]; if(!cur||cur.hours!==undefined) continue; const h=r[p0.id]; const np={...cur,hours:h?.hours||""};
+    try{ await Store.savePlan(t.id,np); S.plan={...S.plan,[np.id]:np}; if(h?.hours) n++; }catch(e){} }
+  if(n){ if(S.tripId===t.id&&S.tab==="plan") render(); toast(`已自動帶入 ${n} 個地點的營業時間`); } }
 function bindPlan(t){
+  setTimeout(()=>ohAutoDay(t,curPlanDay(t)),800);
   $$("[data-pday]").forEach(b=>b.onclick=()=>{ S.planDay=b.dataset.pday; render(); });
   $("#pAdd")&&($("#pAdd").onclick=()=>planSheet(t,null));
   $("#pAI")&&($("#pAI").onclick=()=>aiSheet(t));
@@ -3559,6 +3614,9 @@ function planSheet(t,old,preDay,pre){
       <div class="grow" style="flex:1"><label class="l">時間</label><input class="inp" id="plTime" type="time" value="${esc(old?.time||"")}"></div>
       <div class="grow" style="flex:1"><label class="l">停留</label><select class="inp" id="plStay">${STAYS.map(([v,n])=>`<option value="${v}" ${(P?.stay||0)===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
     <div class="tiny" id="plHint" style="margin-top:6px"></div>
+    <label class="l">營業時間（選填）</label>
+    <div class="row" style="gap:8px"><input class="inp grow" id="plHours" maxlength="120" autocomplete="off" placeholder="例如：11:00-22:00 週三公休" value="${esc(P?.hours||"")}"><button type="button" class="btn sm line" id="plHFetch" style="width:auto;padding:0 12px">自動抓</button></div>
+    <div class="tiny" id="plHMsg" style="margin-top:6px"></div>
     <label class="l">備註（選填）</label><textarea class="inp" id="plNote" rows="2" maxlength="200" style="resize:none;height:auto;min-height:0;line-height:1.5;padding-top:12px;padding-bottom:12px" placeholder="例如：記得預約、搭 JR 山手線">${esc(old?.note||"")}</textarea>
     <details class="bkbox" ${old?.bk?"open":""}><summary>${ic("receipt")}訂位・票券<small>${old?.bk?"已填":"選填"}</small></summary><div class="body">
       <label class="l">訂位代號／票號</label><input class="inp" id="plBkC" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如：ABC123" value="${esc(old?.bk?.code||"")}">
@@ -3583,7 +3641,17 @@ function planSheet(t,old,preDay,pre){
     const lg=legInfo(pv,{geo:st.geo}); const pm=toMin(pv.time);
     if(pm!=null&&!st.timeTouched){ const sug=fromMin(pm+(pv.stay||60)+(lg?lg.min:20)); $("#plTime").value=sug; }
     h.innerHTML=`上一站：${esc(pv.name)}${lg?`・${lg.label}約 ${minTxt(lg.min)}（${lg.dist}）`:""}${pm!=null&&!st.timeTouched?"・已自動建議時間":""}`; };
-  const pick=(g,osm)=>{ st.geo={lat:g.lat,lng:g.lng,name:g.name}; st.addr=g.addr||""; if(!$("#plName").value.trim()||st.autoName) { $("#plName").value=String(g.name||"").slice(0,40); st.autoName=true; }
+  const hMsg=(h,c)=>{ const m=$("#plHMsg"); if(m){ m.innerHTML=h; m.style.color=c||""; } };
+  const hPrev=()=>{ const v=($("#plHours")?.value||"").trim(), d=dayOf(); if(!v){ return; } const x=d&&/^\d{4}-/.test(d)?ohDay(v,d):null;
+    hMsg(x?(x.open?`這天營業 ${ohFmt(x.r)}`:x.unknown?"":"這天公休"):d&&/^\d{4}-/.test(d)?"看不懂這個格式，會照原文顯示":"",x&&!x.open&&!x.unknown?"var(--red)":""); };
+  const hFetch=async(manual)=>{ if(!st.geo){ if(manual) hMsg("先選好地點，才能抓營業時間","var(--warm)"); return; }
+    const nm=$("#plName").value.trim()||st.geo.name||""; hMsg("正在找營業時間…");
+    try{ const r=await ohLookup([{key:"x",name:nm,lat:st.geo.lat,lng:st.geo.lng}]); const h=r.x;
+      if(h&&h.hours){ $("#plHours").value=h.hours; st.hoursSrc="osm"; hPrev(); const m=$("#plHMsg"); if(m) m.innerHTML+=`<br>資料來自 OpenStreetMap${h.name&&ohSim(nm,h.name)<2?`（${esc(h.name)}）`:""}，以店家公告為準`; }
+      else hMsg(manual?"免費地圖資料裡沒有這家店的營業時間，可以從 Google 地圖看了手動填":"沒找到營業時間，可以手動填"); }
+    catch(e){ hMsg("暫時連不上地圖資料，請稍後再按「自動抓」","var(--warm)"); } };
+  const pick=(g,osm)=>{ st.geo={lat:g.lat,lng:g.lng,name:g.name}; st.addr=g.addr||"";
+    setTimeout(()=>{ const hi=$("#plHours"); if(!hi) return; if(g.oh){ hi.value=g.oh; st.hoursSrc="osm"; hPrev(); const m=$("#plHMsg"); if(m) m.innerHTML+="<br>資料來自 OpenStreetMap，以店家公告為準"; } else if(!hi.value.trim()||st.hoursSrc==="osm"){ hi.value=""; hFetch(false); } },0); if(!$("#plName").value.trim()||st.autoName) { $("#plName").value=String(g.name||"").slice(0,40); st.autoName=true; }
     if(!st.catTouched){ st.cat=guessCat(g.name,osm); drawCat(); } st.res=null; drawGeo(); suggest(); };
   let qT=null, qSeq=0;
   const search=async v=>{
@@ -3634,12 +3702,14 @@ function planSheet(t,old,preDay,pre){
   };
   drawGeo(); drawCat(); suggest();
   if(!old) setTimeout(()=>$("#plQ")?.focus(),250);
+  $("#plHFetch").onclick=()=>hFetch(true); $("#plHours").oninput=()=>{ st.hoursSrc="user"; hPrev(); }; hPrev();
+  if(old&&old.geo&&old.hours===undefined) hFetch(false);
   $$("[data-pc]").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.pc; st.catTouched=true; drawCat(); if(st.geo) drawGeo(); });
   $("#plName").addEventListener("paste",()=>setTimeout(()=>{ const v=$("#plName").value, u=urlIn(v); if(!u) return; const pre0=old?.name||pre?.name||""; const txt=pre0&&v.startsWith(pre0)?v.slice(pre0.length):v; $("#plName").value=pre0; st.geo=null; st.place=null; st.autoName=true; if(!st.act) st.catTouched=false; drawGeo(); const q=$("#plQ"); if(q){ q.value=u; st.q=u; } toast("讀取 Google 地圖連結…"); search(txt); },50));
   $("#plName").oninput=()=>{ st.autoName=false; if(!st.catTouched&&!st.geo){ const g=guessCat($("#plName").value,null); if(g!=="other"){ st.cat=g; drawCat(); } } };
   $("#plTime").oninput=()=>{ st.timeTouched=true; suggest(); };
   const wishUI=()=>{ const w=dayOf()==="wish"; const r=$("#plTime")?.closest(".row"); if(r) r.style.display=w?"none":""; const h=$("#plHint"); if(h&&w) h.textContent=""; const b=$("#plSave"); if(b&&!old) b.textContent=w?"加入想去清單":"加入行程"; };
-  $("#plDay")&&($("#plDay").onchange=()=>{ wishUI(); if(dayOf()!=="wish") suggest(); }); wishUI();
+  $("#plDay")&&($("#plDay").onchange=()=>{ wishUI(); if(dayOf()!=="wish") suggest(); hPrev(); }); wishUI();
   $("#plSave").onclick=lock(async()=>{
     const name=$("#plName").value.trim().slice(0,40); if(!name){ toast("請輸入名稱"); return; }
     const day=dayOf(), time=day==="wish"?"":($("#plTime").value||"");
@@ -3652,7 +3722,7 @@ function planSheet(t,old,preDay,pre){
       order=after==null?before+1000:(before+after)/2;
     }
     const bkC=($("#plBkC")?.value||"").trim().slice(0,40); let bkU=($("#plBkU")?.value||"").trim().slice(0,500); if(bkU&&!/^https?:\/\//i.test(bkU)) bkU=/^[\w-]+(\.[\w-]+)+/.test(bkU)?"https://"+bkU:"";
-    const p={...(old||{}),id:old?.id||uid(),name,day,time,act:st.cat==="hotel"?(st.act||""):"",stay:+$("#plStay").value||0,bk:bkC||bkU?{code:bkC,url:bkU}:null,cat:st.cat||guessCat(name,null),note:$("#plNote").value.trim().slice(0,200),
+    const p={...(old||{}),id:old?.id||uid(),hours:($("#plHours")?.value||"").trim().slice(0,120),name,day,time,act:st.cat==="hotel"?(st.act||""):"",stay:+$("#plStay").value||0,bk:bkC||bkU?{code:bkC,url:bkU}:null,cat:st.cat||guessCat(name,null),note:$("#plNote").value.trim().slice(0,200),
       geo:st.geo||null,place:st.place||null,order,createdBy:old?.createdBy||S.uid||null,createdAt:old?.createdAt||Date.now(),updatedBy:S.uid||null,updatedAt:Date.now()};
     if(p.geo) rememberPlace({name:p.geo.name||p.name,lat:p.geo.lat,lng:p.geo.lng,cat:p.cat,addr:st.addr||""});
     try{ await Store.savePlan(t.id,p); S.plan={...(S.plan||{}),[p.id]:p}; S.planDay=p.day; closeSheet(); toast(old?"已更新":"已加入行程"); render();
