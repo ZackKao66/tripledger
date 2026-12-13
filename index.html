@@ -579,6 +579,9 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+.pact{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FBEAF0;color:#993556;white-space:nowrap}
+[data-theme="dark"] .pact{background:#3a2430;color:#f2b8cc}
+#plAct{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* ===== 2026.11 設計系統：中性底色、單一字體、目的地色只當點綴 ===== */
 .hero{background:var(--surface)!important;background-image:none!important;color:var(--ink);border:none;border-radius:16px;padding:16px 18px 14px;margin:0 16px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .hero:before,.hero:after{display:none!important}
@@ -744,7 +747,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.11.24-sb";
+const APP_VER = "2026.12.13-ht";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -1822,7 +1825,7 @@ const HELP=[
  ["cash","錢包與外幣現金",`<p>在「錢包」記下你換了多少外幣。用現金付款時會自動扣，也會用你實際換到的匯率算台幣，比牌告更準。剩不到 15% 時會提醒你再換匯或改刷卡；支出超過換匯紀錄時，代表可能有漏記的換匯。</p>`],
  ["card","信用卡對帳",`<p>刷卡金額一開始是用匯率估的。收到信用卡帳單後，到「統計 › 信用卡對帳」逐筆填入實際扣款的台幣金額，分帳和統計會立刻更新；留空就維持估算。旅程結束後，明細頁也會提醒你。</p>`],
  ["plan","行程",`<p>在「行程」頁按「新增行程 › 手動新增地點」，可以搜尋景點、餐廳，或貼上 Google 地圖的分享連結（在 Google 地圖按「分享 › 複製連結」）。中文找不到時會自動用 AI 辨識。</p><p>要先在「設定 › 旅程資訊」填好出發和回國日期，才能按天排行程。按住右側的拖曳圖示可以調整順序；地點也可以「複製到其他天」。</p><p>點開地點按「用 LINE 分享位置」，可以把地點和 Google 地圖連結傳給朋友；旅行當天的下一站也有「LINE 傳位置」快捷按鈕。每個地點也可以填訂位代號和連結，到現場點一下就能出示。天數列最右邊的「全覽」可以看整趟行程地圖，每天一個顏色。</p>`],
- ["stay","航班、住宿與交通",`<p>點行程頁上方的「住宿與交通」列，可以記下航班（航班號碼、起降機場和時間、航廈、訂位代號）。輸入航班號碼、選好日期後按「AI 帶入機場和時間」會自動填好，時間請再對照機票確認，當天的行程會自動出現航班卡：去程在最上面、回程在最下面，點一下就能出示訂位代號。</p><p>住宿填入住、退房日期後，每天的行程會自動從飯店出發、最後回飯店。也可以填訂房代號和訂單連結，飯店那一列點一下就能出示給櫃台。</p><p>交通方式（依距離自動、開車、大眾運輸、步行為主、計程車）設定一次就套用整趟，交通時間會依此計算；某一天不一樣（例如還車後改搭電車），可以在那天的標題旁單獨修改。剛落地或要去租車的那天，可以「設定今天的出發地」，例如機場或租車點。</p>`],
+ ["stay","航班、住宿與交通",`<p>想先去飯店放行李或 Check-in？在行程裡點「回 飯店名稱」那一列，選「放行李」、「Check-in」或「Check-out」，就會加進當天行程並算出交通時間。新增地點時，上方也會列出這趟的住宿可以直接選。</p><p>點行程頁上方的「住宿與交通」列，可以記下航班（航班號碼、起降機場和時間、航廈、訂位代號）。輸入航班號碼、選好日期後按「AI 帶入機場和時間」會自動填好，時間請再對照機票確認，當天的行程會自動出現航班卡：去程在最上面、回程在最下面，點一下就能出示訂位代號。</p><p>住宿填入住、退房日期後，每天的行程會自動從飯店出發、最後回飯店。也可以填訂房代號和訂單連結，飯店那一列點一下就能出示給櫃台。</p><p>交通方式（依距離自動、開車、大眾運輸、步行為主、計程車）設定一次就套用整趟，交通時間會依此計算；某一天不一樣（例如還車後改搭電車），可以在那天的標題旁單獨修改。剛落地或要去租車的那天，可以「設定今天的出發地」，例如機場或租車點。</p>`],
  ["ai","AI 排行程",`<p>按「新增行程 › AI 幫我排」，選好日期、喜好、步調和其他需求，AI 會推薦順路的景點和餐廳，你勾選確認後才會加入。</p><p>由 Google Gemini 產生，只會送出目的地、日期和喜好，不含任何帳目。其他需求寫短一點、具體一點（例如：想吃燒肉、下午去海邊）效果最好。</p>`],
  ["move","換手機與備份",`<p>測試完想正式開始？到「設定」最下面按「清空帳目（保留旅程和旅伴）」，可以選擇只清帳目，或連行程、航班住宿一起清掉。只有旅程建立者看得到這個按鈕。</p><p>免登入角色的資料跟著這支手機的瀏覽器。要搬到主畫面 App 或新手機，到大頭貼頁按「搬到主畫面 App／換手機」取得轉移碼，30 分鐘內在另一邊輸入。</p><p>想永久保險，可以「綁定 Google」，之後任何手機用同一個 Google 登入就能找回全部旅程，旅伴不受影響。</p><p>旅程的「設定 › 匯率與備份」可以匯出備份檔，之後在大頭貼頁「匯入備份檔」還原（不含收據照片）。</p>`],
  ["notify","通知",`<p>把旅帳「加入主畫面」再從桌面打開，才能在大頭貼頁開啟通知。旅伴記帳、新增或調整行程、提醒付款、公費快用完時會馬上收到。每一種通知都可以在大頭貼頁單獨關閉。</p><p>如果通知被關掉了：iPhone 到「設定 › 通知 › 旅帳」開啟；Android 長按旅帳圖示 › App 資訊 › 通知。</p>`],
@@ -3265,7 +3268,7 @@ function planTab(t){
   const nowM=new Date().getHours()*60+new Date().getMinutes();
   const nextId=isToday?(items.find(p=>toMin(p.time)!=null&&toMin(p.time)+(p.stay||0)>=nowM)||{}).id:null;
   const hotelRow=(h,kind)=>h.custom?`<div class="prow photel" data-endp="${kind}">${pcIcon(h.cat||"other")}<div class="grow" style="min-width:0"><div class="pname">${kind==="start"?"從":"到"} ${esc(h.name)}</div><div class="tiny">${kind==="start"?"今天的出發地":"今天的終點"}${h.geo?"":"・未定位"}・點一下修改</div></div></div>`
-    :`<div class="prow photel" data-hotel="1">${pcIcon("hotel")}<div class="grow" style="min-width:0"><div class="pname">${kind==="start"?"從":"回"} ${esc(h.name)}</div><div class="tiny">${kind==="start"?"今天從飯店出發":"今晚住宿"}${h.geo?"":"・未定位"}</div>${h.bk&&kind==="end"?`<button class="bkchip" data-hbk="${esc(h.id)}">${ic("receipt")}<span>${h.bk.code?esc(h.bk.code):"訂房資料"}</span></button>`:""}</div></div>`;
+    :`<div class="prow photel" data-hotel="${esc(h.id||"1")}" data-hk="${kind}" style="cursor:pointer">${pcIcon("hotel")}<div class="grow" style="min-width:0"><div class="pname">${kind==="start"?"從":"回"} ${esc(h.name)}</div><div class="tiny">${kind==="start"?"今天從飯店出發":"今晚住宿"}${h.geo?"":"・未定位"}${RO()?"":"・點一下加入放行李、Check-in"}</div>${h.bk&&kind==="end"?`<button class="bkchip" data-hbk="${esc(h.id)}">${ic("receipt")}<span>${h.bk.code?esc(h.bk.code):"訂房資料"}</span></button>`:""}</div></div>`;
   const addEndRow=kind=>RO()?"":`<button class="paddend" data-endp="${kind}">${ic("plus")}<span>${kind==="start"?"設定今天的出發地<small>例如剛落地的機場、租車點</small>":"設定今天的終點<small>例如還車、機場</small>"}</span></button>`;
   const lateOf=(a,b,lg)=>{ const ta=toMin(a.time), tb=toMin(b.time); if(ta==null||tb==null||!lg) return 0; const d=ta+(a.stay||0)+lg.min-tb; return d>5?d:0; };
   const legRow=(a,b)=>{ const lg=LG(a,b); return lg?`<div class="pleg">${ic(lg.icon)}<span>${lg.label}約 ${minTxt(lg.min)}・${lg.dist}</span><a href="${esc(navUrl(a,b,lg.mode))}" target="_blank" rel="noopener" class="pnav">${ic("nav")}導航</a></div>`:`<div class="pleg empty"></div>`; };
@@ -3273,7 +3276,7 @@ function planTab(t){
     return `${lg?`<div class="pleg ${late?"late":""}">${ic(late?"alert":lg.icon)}<span>${lg.label}約 ${minTxt(lg.min)}・${lg.dist}${late?`<b>・可能晚到 ${minTxt(late)}</b>`:""}</span><a href="${esc(navUrl(items[i-1],p,lg.mode))}" target="_blank" rel="noopener" class="pnav">${ic("nav")}導航</a></div>`:(i?`<div class="pleg empty"></div>`:"")}
     <div class="prow pitem ${p.id===nextId?"next":""}" data-pid="${esc(p.id)}">
       <div class="ptc num">${p.time?esc(p.time):`<span class="ptd"></span>`}</div>${pcIcon(p.cat)}
-      <div class="grow" style="min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pname">${esc(p.name)}</span>${p.id===nextId?`<span class="pnext">下一站</span>`:""}</div>
+      <div class="grow" style="min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pname">${esc(p.name)}</span>${p.act&&!String(p.name).startsWith(hactN(p.act))?`<span class="pact">${hactN(p.act)}</span>`:""}${p.id===nextId?`<span class="pnext">下一站</span>`:""}</div>
         <div class="tiny">${[p.stay?`停留 ${stayTxt(p.stay)}`:"",p.note?esc(p.note):"",p.geo?"":`<span style="color:var(--warm)">未設定位置</span>`].filter(Boolean).join("・")}</div>
         ${p.bk?`<button class="bkchip" data-bk="${esc(p.id)}">${ic("receipt")}<span>${p.bk.code?esc(p.bk.code):"訂位資料"}</span></button>`:""}
         ${(()=>{ const ex=!RO()&&isToday&&(p.id===nextId||(toMin(p.time)!=null&&toMin(p.time)<=nowM)); const sh=p.id===nextId&&(p.geo||p.place);
@@ -3302,6 +3305,18 @@ function planTab(t){
   <div style="height:70px"></div>
   ${!ds[0]?`<div class="tiny" style="margin-top:10px">在「設定 › 旅程資訊」填入出發與回國日期，就能按天排行程。</div>`:""}`;
 }
+function hotelActSheet(t,h,day,kind){
+  const ci=h.checkin, co=addDays(h.checkin,h.nights||1);
+  const acts=day===ci?["bag","in","rest"]:day===co?["out","bag"]:["rest","bag"];
+  const sub={bag:"抵達後先寄放行李，再出去玩",in:"辦理入住，拿房卡",out:"退房，記得帶齊東西",rest:"中途回飯店休息一下"};
+  openSheet(`<h3>${ic("hotel")} ${esc(h.name)}</h3><div class="sec-d">把飯店加進今天的行程，會算出前後的交通時間。加入後可以拖曳調整順序。</div>
+    <div class="sec tight">${acts.map(a=>`<div class="prow" data-ha="${a}" style="cursor:pointer">${pcIcon("hotel")}<div class="grow" style="min-width:0;flex:1 1 0"><div style="font-weight:600">加入「${hactN(a)}」</div><div class="tiny">${sub[a]}</div></div>${ic("chev")}</div>`).join("")}</div>
+    ${h.geo?"":`<div class="note" style="margin-top:10px">這間飯店還沒定位，加入後不會計算交通時間。可以先到「編輯住宿」搜尋定位。</div>`}
+    <button class="btn line" id="haEdit" style="margin-top:16px">編輯住宿資料</button>
+    <button class="btn line" style="margin-top:10px" onclick="closeSheet()">取消</button>`);
+  $("#haEdit").onclick=()=>staysSheet(t);
+  $$("[data-ha]").forEach(r=>r.onclick=()=>{ const a=r.dataset.ha; planSheet(t,null,day,{name:`${hactN(a)}・${h.name}`.slice(0,40),geo:h.geo||null,place:h.place||null,cat:"hotel",act:a,stay:{bag:15,in:30,out:15,rest:60}[a]}); });
+}
 function wishChips(t,ds){
   const day=curPlanDay(t), cnt=d=>Object.values(S.plan||{}).filter(p=>(p.day||"")===d).length, wn=cnt("wish");
   return `<div class="daychips"><button data-pday="wish" class="wishchip ${day==="wish"?"on":""}"><b>${ic("heart")}想去</b><small class="num">${wn?wn+" 個":"清單"}</small></button>${ds.length>1||ds[0]?ds.map((d,i)=>`<button data-pday="${d}" class="${d===day?"on":""}"><b>第 ${i+1} 天</b><small class="num">${d?d.slice(5).replace("-","/"):""}${cnt(d)?`・${cnt(d)}`:""}</small>${d?wxChip(t,d):""}</button>`).join(""):`<button data-pday="${ds[0]}" class="${day!=="wish"?"on":""}"><b>行程</b><small>${cnt(ds[0])||""}</small></button>`}${ds.length>1&&Object.values(S.plan||{}).some(p=>p.geo&&ds.includes(p.day))?`<button id="pOv" class="ovchip"><b>${ic("map")}全覽</b><small>整趟地圖</small></button>`:""}</div>`;
@@ -3312,7 +3327,7 @@ function bindPlan(t){
   $("#pAI")&&($("#pAI").onclick=()=>aiSheet(t));
   $("#stayBar")&&($("#stayBar").onclick=()=>staysSheet(t));
   $("#pdMode")&&($("#pdMode").onclick=()=>{ if(!RO()) dayModeSheet(t,curPlanDay(t)); });
-  $$("[data-hotel]").forEach(r=>r.onclick=e=>{ if(e.target.closest("[data-hbk]")) return; staysSheet(t); });
+  $$("[data-hotel]").forEach(r=>r.onclick=e=>{ if(e.target.closest("[data-hbk]")) return; const h=staysOf(S.trips[t.id]||t).find(x=>x.id===r.dataset.hotel); if(!h||RO()){ staysSheet(t); return; } hotelActSheet(t,h,curPlanDay(t),r.dataset.hk); });
   $$("[data-hbk]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const x=staysOf(S.trips[t.id]||t).find(y=>y.id===b.dataset.hbk); if(x) bkSheet({name:x.name,bk:x.bk},"訂房代號"); });
   $$("[data-flt]").forEach(b=>b.onclick=()=>{ const f=(S.trips[t.id]||t).flights?.find(y=>y.id===b.dataset.flt); if(f) flightView(t,f); });
   $$("[data-endp]").forEach(r=>r.onclick=()=>{ if(!RO()) endpSheet(t,curPlanDay(t),r.dataset.endp); });
@@ -3443,16 +3458,19 @@ function playWalk(){
 }
 /* 新增／編輯行程點 */
 const parseMapLink=u=>{ const m=String(u||"").match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(u||"").match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||String(u||"").match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i); return m?{lat:+m[1],lng:+m[2]}:null; };
-function planSheet(t,old,preDay){
-  const ds=planDays(t); const st={geo:old?.geo||null,place:old?.place||null,cat:old?.cat||null,catTouched:!!old?.cat,timeTouched:!!old?.time,res:null,q:""};
+const HACTS=[["","一般"],["bag","放行李"],["in","Check-in"],["out","Check-out"],["rest","回飯店休息"]];
+const hactN=a=>(HACTS.find(x=>x[0]===a)||["",""])[1];
+function planSheet(t,old,preDay,pre){
+  const ds=planDays(t); const P=old||pre||null; const st={geo:P?.geo||null,place:P?.place||null,cat:P?.cat||null,catTouched:!!P?.cat,timeTouched:!!old?.time,res:null,q:"",act:P?.act||""};
   openSheet(`<h3>${old?"編輯地點":"新增地點"}</h3>
     <label class="l">搜尋地點</label><div id="plGeo"></div>
-    <label class="l">名稱</label><input class="inp" id="plName" maxlength="40" placeholder="例如：淺草寺、一蘭拉麵、成田機場" value="${esc(old?.name||"")}">
+    <label class="l">名稱</label><input class="inp" id="plName" maxlength="40" placeholder="例如：淺草寺、一蘭拉麵、成田機場" value="${esc(P?.name||"")}">
     <label class="l">類型</label><div class="pcgrid">${PCATS.map(c=>`<button type="button" data-pc="${c.id}" style="--pcb:${c.b};--pcf:${c.f}">${ic(c.ic)}<span>${c.n}</span></button>`).join("")}</div>
+    <div id="plActBox"><label class="l">在飯店要做什麼</label><div class="seg" id="plAct" style="flex-wrap:wrap">${HACTS.map(([k,n])=>`<button type="button" data-act="${k}">${n}</button>`).join("")}</div></div>
     <label class="l">日期</label><select class="inp" id="plDay">${old?.day&&old.day!=="wish"&&!ds.includes(old.day)?`<option value="${esc(old.day)}" selected>${esc(old.day.slice(5).replace("-","/"))}（不在旅程日期內）</option>`:""}<option value="wish" ${(old?.day||preDay||S.planDay)==="wish"?"selected":""}>♡ 想去清單（還沒決定哪天）</option>${ds[0]?ds.map((d,i)=>`<option value="${d}" ${(old?.day||preDay||S.planDay)===d?"selected":""}>${esc(dayLabel(t,d))}</option>`).join(""):`<option value="" ${(old?.day||preDay||S.planDay)!=="wish"?"selected":""}>行程</option>`}</select>
     <div class="row" style="gap:10px">
       <div class="grow" style="flex:1"><label class="l">時間</label><input class="inp" id="plTime" type="time" value="${esc(old?.time||"")}"></div>
-      <div class="grow" style="flex:1"><label class="l">停留</label><select class="inp" id="plStay">${STAYS.map(([v,n])=>`<option value="${v}" ${(old?.stay||0)===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
+      <div class="grow" style="flex:1"><label class="l">停留</label><select class="inp" id="plStay">${STAYS.map(([v,n])=>`<option value="${v}" ${(P?.stay||0)===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
     <div class="tiny" id="plHint" style="margin-top:6px"></div>
     <label class="l">備註（選填）</label><textarea class="inp" id="plNote" rows="2" maxlength="200" style="resize:none;height:auto;min-height:0;line-height:1.5;padding-top:12px;padding-bottom:12px" placeholder="例如：記得預約、搭 JR 山手線">${esc(old?.note||"")}</textarea>
     <details class="bkbox" ${old?.bk?"open":""}><summary>${ic("receipt")}訂位・票券<small>${old?.bk?"已填":"選填"}</small></summary><div class="body">
@@ -3467,21 +3485,27 @@ function planSheet(t,old,preDay){
   $("#plLine")&&($("#plLine").onclick=()=>sharePlaceLine(t,{...old,time:$("#plTime")?.value??old.time}));
   const dayOf=()=>$("#plDay")?$("#plDay").value:"";
   const prevItem=()=>{ if(dayOf()==="wish") return null; const its=planItems(t,dayOf()).filter(p=>p.id!==old?.id); if(!old) return its[its.length-1]; const i=planItems(t,dayOf()).findIndex(p=>p.id===old.id); return i>0?planItems(t,dayOf())[i-1]:null; };
-  const drawCat=()=>$$("[data-pc]").forEach(b=>b.classList.toggle("on",b.dataset.pc===(st.cat||"other")));
+  const drawAct=()=>{ const bx=$("#plActBox"); if(!bx) return; bx.style.display=(st.cat==="hotel")?"":"none"; $$("[data-act]").forEach(b=>b.classList.toggle("on",b.dataset.act===(st.act||""))); };
+  const drawCat=()=>{ $$("[data-pc]").forEach(b=>b.classList.toggle("on",b.dataset.pc===(st.cat||"other"))); drawAct(); };
+  $$("[data-act]").forEach(b=>b.onclick=()=>{ const prev=st.act; st.act=b.dataset.act; drawAct();
+    const nm=$("#plName"), base=nm.value.replace(/^(放行李|Check-in|Check-out|回飯店休息)[：:・ ]*/,"");
+    if(st.act&&(!nm.value.trim()||/^(放行李|Check-in|Check-out|回飯店休息)/.test(nm.value)||nm.value===(st.geo?.name||""))) nm.value=(hactN(st.act)+"・"+base).slice(0,40); else if(!st.act&&prev) nm.value=base;
+    const sv=$("#plStay"); if(sv&&(!+sv.value||[15,30].includes(+sv.value))) sv.value=String({bag:15,in:30,out:15,rest:60}[st.act]||sv.value); });
   const suggest=()=>{ const pv=prevItem(); const h=$("#plHint"); if(!h) return;
     if(!pv){ h.textContent=""; return; }
     const lg=legInfo(pv,{geo:st.geo}); const pm=toMin(pv.time);
     if(pm!=null&&!st.timeTouched){ const sug=fromMin(pm+(pv.stay||60)+(lg?lg.min:20)); $("#plTime").value=sug; }
     h.innerHTML=`上一站：${esc(pv.name)}${lg?`・${lg.label}約 ${minTxt(lg.min)}（${lg.dist}）`:""}${pm!=null&&!st.timeTouched?"・已自動建議時間":""}`; };
-  const pick=(g,osm)=>{ st.geo={lat:g.lat,lng:g.lng,name:g.name}; st.addr=g.addr||""; if(!$("#plName").value.trim()||st.autoName) { $("#plName").value=g.name; st.autoName=true; }
+  const pick=(g,osm)=>{ st.geo={lat:g.lat,lng:g.lng,name:g.name}; st.addr=g.addr||""; if(!$("#plName").value.trim()||st.autoName) { $("#plName").value=String(g.name||"").slice(0,40); st.autoName=true; }
     if(!st.catTouched){ st.cat=guessCat(g.name,osm); drawCat(); } st.res=null; drawGeo(); suggest(); };
   let qT=null, qSeq=0;
   const search=async v=>{
     const seq=++qSeq; const u=urlIn(v);
     if(u){ let g=await geoFromLink(u,t.iso);
       if(seq!==qSeq) return;
-      if(g&&g.lat==null){ if(g.name){ $("#plName").value=$("#plName").value.trim()||g.name; st.place=u; toast("找不到座標，已帶入名稱，可再用搜尋定位"); } else toast("無法解析這個連結，請改用搜尋"); return; }
-      if(g){ st.place=u; pick({lat:g.lat,lng:g.lng,name:g.name||$("#plName").value.trim()||"Google 地圖位置"},null); }
+      if(g&&!g.name){ let lb=String(v).replace(u,"").split("\n").map(x=>x.trim()).filter(Boolean)[0]||""; if(!lb){ const pm=u.match(/\/place\/([^/@?]+)/); if(pm){ try{ lb=decodeURIComponent(pm[1].replace(/\+/g," ")); }catch(e){} } } if(lb) g={...g,name:lb.slice(0,40)}; }
+      if(g&&g.lat==null){ if(g.name){ $("#plName").value=(st.autoName||!$("#plName").value.trim())?g.name.slice(0,40):$("#plName").value; st.autoName=false; st.place=u; toast("找不到座標，已帶入名稱，可再用搜尋定位"); } else toast("無法解析這個連結，請改用搜尋"); return; }
+      if(g){ st.place=u; const q=$("#plQ"); if(q) q.value=""; st.q=""; pick({lat:g.lat,lng:g.lng,name:g.name||(st.autoName?"":$("#plName").value.trim())||"Google 地圖位置"},null); toast(old?"已更換位置":"已帶入位置"); }
       else toast(S.mode==="cloud"?"無法解析這個連結，請改用搜尋":"登入後才能解析 Google 地圖短網址，請改用搜尋");
       return; }
     try{
@@ -3496,16 +3520,18 @@ function planSheet(t,old,preDay){
     const v=($("#plQ")?.value||"").trim(); if(!v) return; b.disabled=true; b.innerHTML="AI 辨識中…";
     try{ const js=await placeAI(v,t.iso); const pv=prevItem(); st.res=js.map(x=>({...x,cat:guessCat(x.name,x.osm),far:pv?.geo?hav(pv.geo,x):null})); if(!js.length) toast("AI 也找不到，請換個說法"); }catch(e){ toast("AI 暫時無法使用"); }
     drawGeo(); };
+  const hotelPick=()=>{ const hs=staysOf(S.trips[t.id]||t).filter(h=>h.geo); if(!hs.length) return "";
+    return `<div class="hhead"><span>${ic("hotel")}這趟的住宿</span></div><div class="sec tight">${hs.map(h=>`<div class="prow" data-hpk="${esc(h.id)}" style="cursor:pointer">${pcIcon("hotel")}<div class="grow" style="min-width:0;flex:1 1 0"><div>${esc(h.name)}</div><div class="tiny">放行李、Check-in、Check-out 可以選這裡</div></div></div>`).join("")}</div>`; };
   const histList=()=>{ const h=placeHist(), tp=tripPlaces(t).filter(x=>!h.some(y=>y.name===x.name)); st.hist=[...h.slice(0,6),...tp.slice(0,5)];
-    if(!st.hist.length) return `<div class="tiny" style="margin-top:6px">邊打字邊搜尋，選一個結果就會自動帶入名稱和類型</div>`;
+    if(!st.hist.length) return hotelPick()+`<div class="tiny" style="margin-top:6px">邊打字邊搜尋，選一個結果就會自動帶入名稱和類型</div>`;
     const pv=prevItem(); const row=(x,i)=>`<div class="prow" data-hist="${i}" style="cursor:pointer">${pcIcon(x.cat)}<div class="grow" style="min-width:0"><div>${esc(x.name)}</div><div class="tiny">${pv?.geo&&hav(pv.geo,x)>=0.03?`距上一站 ${(()=>{const d=hav(pv.geo,x);return d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"})()}・`:""}${esc(x.addr||"")}</div></div></div>`;
     const hn=Math.min(6,h.length);
-    return `${hn?`<div class="hhead"><span>${ic("hist")}最近選過</span><button class="lnk" id="histClr">清除</button></div><div class="sec tight">${st.hist.slice(0,hn).map((x,i)=>row(x,i)).join("")}</div>`:""}
+    return `${hotelPick()}${hn?`<div class="hhead"><span>${ic("hist")}最近選過</span><button class="lnk" id="histClr">清除</button></div><div class="sec tight">${st.hist.slice(0,hn).map((x,i)=>row(x,i)).join("")}</div>`:""}
       ${st.hist.length>hn?`<div class="hhead"><span>${ic("pin")}這趟記帳過的地點</span></div><div class="sec tight">${st.hist.slice(hn).map((x,i)=>row(x,i+hn)).join("")}</div>`:""}`; };
   const drawGeo=()=>{
     const box=$("#plGeo"); if(!box) return;
     if(st.geo){ box.innerHTML=`<div class="row" style="gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px">${pcIcon(st.cat||"other")}<span class="grow tiny" style="word-break:break-all"><b style="font-size:14px;color:var(--ink)">${esc(st.geo.name||"已定位")}</b><br>已定位，會出現在地圖上</span><button class="btn xs line" id="plGeoDel">更換</button></div>`;
-      $("#plGeoDel").onclick=()=>{ st.geo=null; st.place=null; drawGeo(); setTimeout(()=>$("#plQ")?.focus(),50); }; return; }
+      $("#plGeoDel").onclick=()=>{ st.geo=null; st.place=null; st.replacing=true; st.autoName=true; st.q=""; st.res=null; if(st.cat!=="hotel"||!st.act) st.catTouched=false; drawGeo(); setTimeout(()=>$("#plQ")?.focus(),50); }; return; }
     const cur=$("#plQ")?$("#plQ").value:st.q;
     box.innerHTML=`<input class="inp" id="plQ" placeholder="輸入店名或景點，或貼上 Google 地圖連結" autocomplete="off" value="${esc(cur)}">
       ${!st.res&&!cur.trim()?histList():st.res?(st.res.length?`<div class="sec tight" style="margin-top:8px">${st.res.map((r,i)=>`<div class="prow" data-geo="${i}" style="cursor:pointer">${pcIcon(r.cat)}<div class="grow" style="min-width:0"><div>${esc(r.name)}</div><div class="tiny">${r.far!=null&&r.far>=0.03?`距上一站 ${r.far<1?Math.round(r.far*1000)+" m":r.far.toFixed(1)+" km"}・`:""}${esc(r.addr)}</div></div></div>`).join("")}</div>`
@@ -3515,11 +3541,14 @@ function planSheet(t,old,preDay){
     q.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); clearTimeout(qT); const v=q.value.trim(); if(v) search(v); } };
     $$("[data-geo]").forEach(r=>r.onclick=async()=>{ const g=st.res[+r.dataset.geo]; st.place=null; if(g.gpid&&g.lat==null){ r.style.opacity=.5; await gpResolve(g); r.style.opacity=""; if(g.lat==null){ toast("暫時無法取得位置，請再試一次"); return; } } pick(g,g.osm); });
     $$("[data-hist]").forEach(r=>r.onclick=()=>{ const g=st.hist[+r.dataset.hist]; st.place=null; if(!st.catTouched){ st.cat=g.cat; st.catTouched=true; drawCat(); } pick({lat:g.lat,lng:g.lng,name:g.name,addr:g.addr},null); });
+    $$("[data-hpk]").forEach(r=>r.onclick=()=>{ const h=staysOf(S.trips[t.id]||t).find(x=>x.id===r.dataset.hpk); if(!h) return; st.place=h.place||null; st.cat="hotel"; st.catTouched=true; drawCat();
+      pick({lat:h.geo.lat,lng:h.geo.lng,name:h.name},null); if(!st.act){ const d=dayOf(); st.act=d===h.checkin?"in":d===addDays(h.checkin,h.nights||1)?"out":"bag"; } const b=document.querySelector(`[data-act="${st.act}"]`); b&&b.click(); });
     $("#histClr")&&($("#histClr").onclick=()=>{ try{ localStorage.removeItem(PH_KEY); }catch(e){} drawGeo(); });
   };
   drawGeo(); drawCat(); suggest();
   if(!old) setTimeout(()=>$("#plQ")?.focus(),250);
   $$("[data-pc]").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.pc; st.catTouched=true; drawCat(); if(st.geo) drawGeo(); });
+  $("#plName").addEventListener("paste",()=>setTimeout(()=>{ const v=$("#plName").value, u=urlIn(v); if(!u) return; const pre0=old?.name||pre?.name||""; const txt=pre0&&v.startsWith(pre0)?v.slice(pre0.length):v; $("#plName").value=pre0; st.geo=null; st.place=null; st.autoName=true; if(!st.act) st.catTouched=false; drawGeo(); const q=$("#plQ"); if(q){ q.value=u; st.q=u; } toast("讀取 Google 地圖連結…"); search(txt); },50));
   $("#plName").oninput=()=>{ st.autoName=false; if(!st.catTouched&&!st.geo){ const g=guessCat($("#plName").value,null); if(g!=="other"){ st.cat=g; drawCat(); } } };
   $("#plTime").oninput=()=>{ st.timeTouched=true; suggest(); };
   const wishUI=()=>{ const w=dayOf()==="wish"; const r=$("#plTime")?.closest(".row"); if(r) r.style.display=w?"none":""; const h=$("#plHint"); if(h&&w) h.textContent=""; const b=$("#plSave"); if(b&&!old) b.textContent=w?"加入想去清單":"加入行程"; };
@@ -3536,7 +3565,7 @@ function planSheet(t,old,preDay){
       order=after==null?before+1000:(before+after)/2;
     }
     const bkC=($("#plBkC")?.value||"").trim().slice(0,40); let bkU=($("#plBkU")?.value||"").trim().slice(0,500); if(bkU&&!/^https?:\/\//i.test(bkU)) bkU=/^[\w-]+(\.[\w-]+)+/.test(bkU)?"https://"+bkU:"";
-    const p={...(old||{}),id:old?.id||uid(),name,day,time,stay:+$("#plStay").value||0,bk:bkC||bkU?{code:bkC,url:bkU}:null,cat:st.cat||guessCat(name,null),note:$("#plNote").value.trim().slice(0,200),
+    const p={...(old||{}),id:old?.id||uid(),name,day,time,act:st.cat==="hotel"?(st.act||""):"",stay:+$("#plStay").value||0,bk:bkC||bkU?{code:bkC,url:bkU}:null,cat:st.cat||guessCat(name,null),note:$("#plNote").value.trim().slice(0,200),
       geo:st.geo||null,place:st.place||null,order,createdBy:old?.createdBy||S.uid||null,createdAt:old?.createdAt||Date.now(),updatedBy:S.uid||null,updatedAt:Date.now()};
     if(p.geo) rememberPlace({name:p.geo.name||p.name,lat:p.geo.lat,lng:p.geo.lng,cat:p.cat,addr:st.addr||""});
     try{ await Store.savePlan(t.id,p); S.plan={...(S.plan||{}),[p.id]:p}; S.planDay=p.day; closeSheet(); toast(old?"已更新":"已加入行程"); render();
