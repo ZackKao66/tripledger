@@ -748,7 +748,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-oh";
+const APP_VER = "2026.12.13-img";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -3755,7 +3755,7 @@ async function planOverviewSheet(t){
 /* 匯出行程 */
 function planExportSheet(t){
   const ds=planDays(t); let scope="day";
-  const scopeDays=()=>scope==="day"?[curPlanDay(t)]:ds.filter(d=>planItems(t,d).length);
+  const scopeDays=()=>scope==="day"?[curPlanDay(t)]:ds.filter(d=>planItems(t,d).length||fltsOf(t).some(f=>f.date===d)||carOn(t,d,"pick")||carOn(t,d,"drop"));
   openSheet(`<h3>匯出行程</h3>
     <div class="seg s2" style="margin-bottom:14px"><button data-sc="day" class="on">${esc(dayLabel(t,curPlanDay(t)).split("（")[0])}</button><button data-sc="all">整趟旅程</button></div>
     <div class="exgrid">
@@ -3812,39 +3812,98 @@ function drawIcon(g,key,x,y,size,color){
     else if(el.nodeName==="rect"){ g.beginPath(); g.roundRect?g.roundRect(A("x"),A("y"),A("width"),A("height"),A("rx")):g.rect(A("x"),A("y"),A("width"),A("height")); g.stroke(); } });
   g.restore();
 }
-async function planImage(t,days){
-  days=days.filter(d=>planItems(t,d).length); if(!days.length){ toast("這天還沒有安排"); return; }
+/* 行程圖卡：毛玻璃風（背景是依目的地配色的柔和光暈，每天一張半透明玻璃卡） */
+function rrPath(g,x,y,w,h,r){ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else { g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); } }
+function fitTxt(g,txt,max){ txt=String(txt||""); if(g.measureText(txt).width<=max) return txt; while(txt.length>1&&g.measureText(txt+"…").width>max) txt=txt.slice(0,-1); return txt+"…"; }
+function spaced(g,txt,x,y,sp){ for(const ch of String(txt)){ g.fillText(ch,x,y); x+=g.measureText(ch).width+sp; } return x; }
+async function planImage(t,days,opt={}){
+  days=days.filter(d=>planItems(t,d).length||fltsOf(t).some(f=>f.date===d)||carOn(t,d,"pick")||carOn(t,d,"drop")); if(!days.length){ toast("這天還沒有安排"); return; }
   try{ await document.fonts.ready; }catch(e){}
-  const W=1080,pad=72,F='-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif', FS=F, FN=F;
-  const rowH=118, legH=66;
-  let H=300+60; days.forEach(d=>{ const n=planItems(t,d).length; H+=40+n*(rowH-18)+(n-1)*legH+70; });
-  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
-  const fl=FLAG[t.iso]; const hero=fl?.hero||"#16191b";
-  g.fillStyle="#f5f3ee"; g.fillRect(0,0,W,H);
-  g.fillStyle=hero; g.fillRect(0,0,W,230);
-  g.fillStyle="rgba(243,239,230,.8)"; g.font=`600 26px ${FN}`; g.fillText(tr("TRAVEL PLAN · 行程表"),pad,82);
-  g.fillStyle="#f3efe6"; g.font=`700 58px ${FS}`; g.fillText(tr(t.name).slice(0,20),pad,160);
-  g.font=`500 26px ${FN}`; g.fillStyle="rgba(243,239,230,.85)"; g.fillText(t.start?`${t.start.replace(/-/g,"/")} – ${(t.end||"").replace(/-/g,"/")}`:"",pad,205);
-  let y=300;
-  for(const d of days){ const its=planItems(t,d);
-    g.fillStyle="#16191b"; g.font=`700 36px ${F}`; g.fillText(tr(dayLabel(t,d)),pad,y); y+=40;
-    its.forEach((p,i)=>{
-      if(i){ const lg=legInfo(its[i-1],p); g.strokeStyle="#c9c3b6"; g.lineWidth=3; g.setLineDash([3,9]); g.beginPath(); g.moveTo(pad+46,y+8); g.lineTo(pad+46,y+legH-8); g.stroke(); g.setLineDash([]);
-        if(lg){ g.fillStyle="#7a7f84"; g.font=`500 22px ${F}`; g.fillText(tr(`${lg.label}約 ${minTxt(lg.min)}・${lg.dist}`),pad+76,y+legH/2+8); } y+=legH; }
-      const c=pcat(p.cat); g.fillStyle="#fff"; g.beginPath(); g.roundRect?g.roundRect(pad,y,W-pad*2,rowH-18,22):g.rect(pad,y,W-pad*2,rowH-18); g.fill();
-      g.fillStyle=c.b; g.beginPath(); g.arc(pad+34+12,y+50,32,0,Math.PI*2); g.fill(); drawIcon(g,c.ic,pad+46-17,y+50-17,34,c.f);
-      const tx=pad+110; g.fillStyle=c.f; g.font=`700 28px ${FN}`; let nx=tx; if(p.time){ g.fillText(p.time,tx,y+46); nx=tx+g.measureText(p.time).width+18; }
-      g.fillStyle="#16191b"; g.font=`600 32px ${F}`; g.fillText(p.name.slice(0,18),nx,y+46);
-      g.fillStyle="#7a7f84"; g.font=`400 22px ${F}`; g.fillText([p.stay?tr(`停留 ${stayTxt(p.stay)}`):"",p.note||""].filter(Boolean).join("・").slice(0,36),tx,y+84);
-      y+=rowH-18; });
-    y+=70; }
-  g.fillStyle="#9a9fa4"; g.font=`500 22px ${FN}`; g.textAlign="right"; g.fillText(tr("旅帳 TRAVEL LEDGER"),W-pad,H-40); g.textAlign="left";
+  const dark=opt.dark!=null?opt.dark:(document.documentElement.getAttribute("data-theme")==="dark"||(matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.getAttribute("data-theme")!=="light"));
+  const W=1080, M=56, CW=W-M*2, F='-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif';
+  const INK=dark?"#f4f4f6":"#14161b", SUB=dark?"rgba(235,238,245,.62)":"rgba(28,32,42,.58)", FAINT=dark?"rgba(255,255,255,.14)":"rgba(20,24,36,.12)";
+  const fl=FLAG[t.iso]||{}, pri=(dark?fl.dpri:fl.pri)||"#5b7cfa";
+  /* ---- 量高度 ---- */
+  const ROW=112, LEG=58, CHIP=60, HEAD=150, PADB=40;
+  const blocks=days.map(d=>{ const its=planItems(t,d), dfl=fltsOf(t).filter(f=>f.date===d), cp=carOn(t,d,"pick"), cd=carOn(t,d,"drop"), hs=stayOn(t,d);
+    const chips=[...dfl.map(f=>({ic:"flight",tx:`${f.no||"航班"}  ${f.dep||""} ${f.depT||""} → ${f.arr||""} ${f.arrT||""}${f.arrNext?" +1":""}`})),...(cp?[{ic:"car",tx:`取車 ${cp.pick.time||""}${cp.co?"・"+cp.co:""}${cp.pick.name?"・"+cp.pick.name:""}`}]:[]),...(cd?[{ic:"car",tx:`還車 ${cd.drop.time||""}${cd.drop.name?"・"+cd.drop.name:""}`}]:[]),...(hs?[{ic:"hotel",tx:`住 ${hs.name}`}]:[])];
+    const h=HEAD+chips.length*CHIP+(chips.length?14:0)+its.length*ROW+Math.max(0,its.length-1)*LEG+PADB;
+    return {d,its,chips,h}; });
+  const TOP=440, GAP=36, FOOT=150; const H=Math.max(1350,TOP+blocks.reduce((a,b)=>a+b.h+GAP,0)+FOOT);
+  /* ---- 背景：漸層＋光暈＋顆粒 ---- */
+  const bg=document.createElement("canvas"); bg.width=W; bg.height=H; const b=bg.getContext("2d");
+  const lg=b.createLinearGradient(0,0,W,H); if(dark){ lg.addColorStop(0,"#0d1017"); lg.addColorStop(1,"#171b26"); } else { lg.addColorStop(0,"#eef1f8"); lg.addColorStop(1,"#f8f1ea"); }
+  b.fillStyle=lg; b.fillRect(0,0,W,H);
+  const blobsC=dark?[pri,"#3b5bdb","#7c3aed","#0ea5a4"]:[pri,"#ffb48a","#8fb0ff","#c4a5ff"];
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  for(let yy=-200, k=0; yy<H+400; yy+=520, k++){ const col=blobsC[k%blobsC.length], x=(k%2?W*0.85:W*0.12)+(rnd()-.5)*220, r=420+rnd()*260;
+    const rg=b.createRadialGradient(x,yy,0,x,yy,r); rg.addColorStop(0,col+(dark?"66":"73")); rg.addColorStop(1,col+"00"); b.fillStyle=rg; b.fillRect(0,0,W,H); }
+  { const rg=b.createRadialGradient(W*0.78,120,0,W*0.78,120,520); rg.addColorStop(0,pri+(dark?"80":"8c")); rg.addColorStop(1,pri+"00"); b.fillStyle=rg; b.fillRect(0,0,W,H); }
+  const nz=document.createElement("canvas"); nz.width=nz.height=160; const nzg=nz.getContext("2d"), id=nzg.createImageData(160,160);
+  for(let i=0;i<id.data.length;i+=4){ const v=Math.random()*255; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=dark?14:18; } nzg.putImageData(id,0,0);
+  b.fillStyle=b.createPattern(nz,"repeat"); b.fillRect(0,0,W,H);
+  /* 模糊版背景（縮小再放大＝毛玻璃，所有手機都支援） */
+  const sm=document.createElement("canvas"); sm.width=Math.ceil(W/18); sm.height=Math.ceil(H/18); const smg=sm.getContext("2d"); smg.imageSmoothingEnabled=true; smg.drawImage(bg,0,0,sm.width,sm.height);
+  const bl=document.createElement("canvas"); bl.width=W; bl.height=H; const blg=bl.getContext("2d"); blg.imageSmoothingEnabled=true; blg.imageSmoothingQuality="high"; blg.drawImage(sm,0,0,W,H);
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.drawImage(bg,0,0);
+  const glass=(x,y,w,h,r,strong)=>{ g.save(); rrPath(g,x,y,w,h,r); g.shadowColor=dark?"rgba(0,0,0,.45)":"rgba(40,50,90,.16)"; g.shadowBlur=60; g.shadowOffsetY=22; g.fillStyle=dark?"rgba(20,22,30,.5)":"rgba(255,255,255,.4)"; g.fill(); g.restore();
+    g.save(); rrPath(g,x,y,w,h,r); g.clip(); { const sx=Math.max(0,Math.floor(x)), sy=Math.max(0,Math.floor(y)), sw=Math.min(W-sx,Math.ceil(w)+2), sh=Math.min(H-sy,Math.ceil(h)+2); g.drawImage(bl,sx,sy,sw,sh,sx,sy,sw,sh); } g.fillStyle=dark?`rgba(24,27,36,${strong?.55:.42})`:`rgba(255,255,255,${strong?.6:.46})`; g.fillRect(x,y,w,h);
+    const hl=g.createLinearGradient(0,y,0,y+Math.min(h,180)); hl.addColorStop(0,dark?"rgba(255,255,255,.10)":"rgba(255,255,255,.55)"); hl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=hl; g.fillRect(x,y,w,Math.min(h,180)); g.restore();
+    g.save(); rrPath(g,x+1,y+1,w-2,h-2,r-1); g.lineWidth=2; const bd=g.createLinearGradient(x,y,x+w,y+h); bd.addColorStop(0,dark?"rgba(255,255,255,.22)":"rgba(255,255,255,.95)"); bd.addColorStop(1,dark?"rgba(255,255,255,.05)":"rgba(255,255,255,.35)"); g.strokeStyle=bd; g.stroke(); g.restore(); };
+  const pill=(x,y,txt,font,icon)=>{ g.font=font; const w=g.measureText(txt).width+(icon?78:44); glass(x,y,w,56,28,true); if(icon) drawIcon(g,icon,x+20,y+16,24,INK); g.fillStyle=INK; g.fillText(txt,x+(icon?54:22),y+37); return x+w+12; };
+  /* ---- 標題 ---- */
+  g.fillStyle=SUB; g.font=`600 24px ${F}`; spaced(g,"TRAVEL PLAN",M+4,118,6);
+  g.fillStyle=INK; g.font=`800 82px ${F}`; g.fillText(fitTxt(g,tr(t.name),CW),M,212);
+  const nStops=blocks.reduce((a,x)=>a+x.its.length,0), allDays=planDays(t).filter(Boolean);
+  let px=M; const dr=t.start?`${t.start.slice(5).replace("-","/")} – ${(t.end||t.start).slice(5).replace("-","/")}`:"";
+  if(dr) px=pill(px,262,dr,`600 26px ${F}`,"calendar");
+  px=pill(px,262,days.length===1?dayLabel(t,days[0]).split("（")[0]:`${days.length} 天`,`600 26px ${F}`);
+  if(nStops) px=pill(px,262,`${nStops} 站`,`600 26px ${F}`,"pin");
+  if((t.cities||[]).length&&px<W-260) pill(px,262,fitTxt(g,t.cities.slice(0,2).join("・"),220),`600 26px ${F}`);
+  /* ---- 每天一張玻璃卡 ---- */
+  let y=TOP;
+  for(const B of blocks){ const di=allDays.indexOf(B.d), dc=DAYC[(di<0?0:di)%DAYC.length], x=M;
+    glass(x,y,CW,B.h,44);
+    /* 卡片標頭 */
+    g.fillStyle=dc; rrPath(g,x+40,y+44,8,62,4); g.fill();
+    g.fillStyle=SUB; g.font=`700 22px ${F}`; spaced(g,"DAY",x+68,y+66,4);
+    g.fillStyle=INK; g.font=`800 56px ${F}`; g.fillText(String(di+1).padStart(2,"0"),x+66,y+118);
+    const dd=new Date(B.d+"T00:00"); g.textAlign="right"; g.fillStyle=INK; g.font=`700 34px ${F}`; g.fillText(`${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）`,x+CW-44,y+80);
+    const tms=B.its.map(p=>p.time).filter(Boolean); g.fillStyle=SUB; g.font=`500 24px ${F}`; g.fillText([B.its.length?`${B.its.length} 站`:"",tms.length>1?`${tms[0]}–${tms[tms.length-1]}`:""].filter(Boolean).join("・"),x+CW-44,y+116); g.textAlign="left";
+    let cy=y+HEAD;
+    /* 航班／租車／住宿 */
+    for(const c of B.chips){ g.save(); rrPath(g,x+36,cy,CW-72,CHIP-12,24); g.fillStyle=dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.55)"; g.fill(); g.strokeStyle=FAINT; g.lineWidth=1.5; g.stroke(); g.restore();
+      drawIcon(g,c.ic,x+58,cy+12,24,INK); g.fillStyle=INK; g.font=`600 25px ${F}`; g.fillText(fitTxt(g,c.tx,CW-170),x+96,cy+33); cy+=CHIP; }
+    if(B.chips.length) cy+=14;
+    /* 時間軸 */
+    const LX=x+178;
+    if(B.its.length>1){ g.save(); g.strokeStyle=FAINT; g.lineWidth=3; g.setLineDash([2,10]); g.lineCap="round"; g.beginPath(); g.moveTo(LX,cy+ROW/2-6); g.lineTo(LX,cy+(B.its.length-1)*(ROW+LEG)+ROW/2-6); g.stroke(); g.restore(); }
+    B.its.forEach((p,i)=>{ const c=pcat(p.cat), my=cy+ROW/2-6;
+      if(p.time){ g.textAlign="right"; g.fillStyle=INK; g.font=`700 30px ${F}`; g.fillText(p.time,LX-46,my+11); g.textAlign="left"; }
+      g.save(); g.shadowColor=dark?"rgba(0,0,0,.35)":"rgba(40,50,90,.18)"; g.shadowBlur=14; g.shadowOffsetY=4; g.fillStyle=dark?"#23262f":"#ffffff"; g.beginPath(); g.arc(LX,my,29,0,Math.PI*2); g.fill(); g.restore();
+      g.fillStyle=dark?c.f+"40":c.b; g.beginPath(); g.arc(LX,my,25,0,Math.PI*2); g.fill(); drawIcon(g,c.ic,LX-14,my-14,28,dark?"#fff":c.f);
+      const tx=LX+52, mw=x+CW-44-tx; g.fillStyle=INK; g.font=`700 33px ${F}`; g.fillText(fitTxt(g,p.name,mw),tx,my+2);
+      const ohx=p.hours&&/^\d{4}-/.test(B.d)?ohDay(p.hours,B.d):null;
+      const sub=[p.stay?tr(`停留 ${stayTxt(p.stay)}`):"",ohx?(ohx.open?`營業 ${ohFmt(ohx.r)}`:"公休"):"",p.bk?.code?`訂位 ${p.bk.code}`:"",p.note||""].filter(Boolean).join("・");
+      if(sub){ g.fillStyle=SUB; g.font=`500 23px ${F}`; g.fillText(fitTxt(g,sub,mw),tx,my+38); }
+      cy+=ROW;
+      if(i<B.its.length-1){ const l=legInfo(p,B.its[i+1],tmodeOf(t,B.d)); if(l){ const lt=tr(`${l.label} ${minTxt(l.min)}・${l.dist}`); g.font=`600 21px ${F}`; const lw=g.measureText(lt).width+64;
+          g.save(); rrPath(g,LX+40,cy+LEG/2-25,lw,40,20); g.fillStyle=dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.62)"; g.fill(); g.strokeStyle=FAINT; g.lineWidth=1.2; g.stroke(); g.restore();
+          drawIcon(g,l.icon,LX+52,cy+LEG/2-17,20,SUB); g.fillStyle=SUB; g.fillText(lt,LX+80,cy+LEG/2+2); }
+        cy+=LEG; } });
+    y+=B.h+GAP; }
+  /* ---- 頁尾 ---- */
+  g.textAlign="center"; g.fillStyle=SUB; g.font=`700 24px ${F}`; spaced(g,"",0,0,0);
+  const ft="旅帳  TRAVEL LEDGER"; g.font=`700 23px ${F}`; const fw=g.measureText(ft).width+60; glass(W/2-fw/2,H-108,fw,52,26,true); g.fillStyle=INK; g.fillText(ft,W/2,H-74); g.textAlign="left";
   const blob=await new Promise(res=>cv.toBlob(res,"image/png")); const url=URL.createObjectURL(blob);
-  openSheet(`<h3>行程圖卡</h3><img class="imgprev" src="${url}" alt="行程圖卡">
+  openSheet(`<h3>行程圖卡</h3>
+    <div class="seg s2" style="margin-bottom:12px"><button data-imt="0" class="${dark?"":"on"}">淺色</button><button data-imt="1" class="${dark?"on":""}">深色</button></div>
+    <img class="imgprev" src="${url}" alt="行程圖卡" style="border-radius:18px">
     <div class="tiny" style="margin:10px 0 0">長按圖片即可儲存或分享</div>
     ${navigator.canShare&&navigator.canShare({files:[new File([blob],"plan.png",{type:"image/png"})]})?`<button class="btn" id="shImg" style="margin-top:14px">${ic("sharei")}分享圖片</button>`:""}
     <button class="btn ${navigator.canShare?"line":""}" id="saveImg" style="margin-top:10px">${ic("download")}儲存圖片</button>
     <button class="btn line" style="margin-top:10px" onclick="closeSheet()">關閉</button>`);
+  $$("[data-imt]").forEach(x=>x.onclick=()=>{ if((x.dataset.imt==="1")!==dark) planImage(t,days,{dark:x.dataset.imt==="1"}); });
   $("#shImg")&&($("#shImg").onclick=async()=>{ try{ await navigator.share({files:[new File([blob],`${t.name}_行程.png`,{type:"image/png"})],title:t.name}); }catch(e){} });
   $("#saveImg").onclick=async()=>{ try{ await S.dl.save({filename:`${t.name}_行程.png`,data:blob}); toast("圖片已儲存"); }catch(e){ toast("儲存未完成"); } };
 }
