@@ -832,6 +832,7 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 .rcsum{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:13px;color:var(--sub)}
 .rcsum>div{display:flex;justify-content:space-between;padding:2px 0}
 .rcsum .rctot{color:var(--ink);font-weight:700;font-size:15px;padding-top:4px}
+.dhf .dhl{font-size:12px;font-weight:500;color:var(--sub);margin-right:6px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -943,7 +944,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.18-sc";
+const APP_VER = "2026.12.18-sc2";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -2017,7 +2018,7 @@ function heroCard(t,C,budget,daily,todayMine){
       const foot=!C.me?"":A.sc==="shared"?`${A.ours?"我們這組":"我"}分攤 ${M(A.shareFx,A.shareTW)}`:A.sc==="mine"?`共 ${C.priv.length} 筆，只有你看得到`:(A.privTW>0.5?`共同分攤 ${M(A.shareFx,A.shareTW)}・私人 ${M(A.privFx,A.privTW)}`:`全團 ${M(A.allFx,A.allTW)}`);
       return `<div class="hl">${C.me?A.label:"全團花了"}</div>
     <div class="v num">${fg?curT(Math.round(A.fx),fc):ntdT(A.twd)}</div>
-    <div class="hs num">${fg?`約合 ${ntdT(A.twd)}`:""}${T.twd>0.5?`${fg?"・":""}今天 ${M(T.fx,T.twd)}`:""}</div>
+    <div class="hs num">${fg?`約合 ${ntdT(A.twd)}`:""}${T.twd>0.5&&Math.abs(T.twd-A.twd)>0.5?`${fg?"・":""}今天 ${M(T.fx,T.twd)}`:""}</div>
     ${A.sc==="all"&&budget?`<div class="hbar ${used>1?"over":used>.8?"warn":""}"><i style="width:${Math.min(100,used*100)}%"></i></div>
       <div class="hbl"><span>預算用了 ${Math.round(used*100)}%</span><span class="${used>1?"neg":""}">${used>1?"超出 "+ntdT(C.myShare-budget):"剩 "+ntdT(budget-C.myShare)}</span></div>`:""}
     ${foot?`<div class="hfoot num">${foot}</div>`:""}`; })()}
@@ -2109,10 +2110,14 @@ function listRows(t,C,rows){
   const by={}; rows.forEach(e=>(by[e.date]||=[]).push(e));
   return Object.keys(by).sort().reverse().map(d=>{
     const list=by[d].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    const sum=list.reduce((a,e)=>a+finalTWD(e),0);
     const dayN=t.start?nights(t.start,d)+1:0;
-    const shared=list; const dc=[...new Set(shared.map(e=>e.cur))];
-    const dayAmt=dc.length===1&&dc[0]!=="TWD"?`<b class="num dhf">${curT(shared.reduce((a,e)=>a+Number(e.amount),0),dc[0])}</b><small class="num dht">${ntd(sum)}</small>`:`<b class="num dhf">${ntd(sum)}</b>`;
+    const fltOn=!!((S.filter||{}).q||(S.filter||{}).cat||(S.filter||{}).payer||(S.filter||{}).method);
+    /* 每天小計和上方金額用同一個算法：全部＝我們這組分攤＋私人；共同＝全團；只有我＝私人 */
+    const DA=!fltOn&&C.me?scopeAmt(t,C,d):null;
+    const sum=DA?DA.twd:list.reduce((a,e)=>a+finalTWD(e),0);
+    const dfx=DA?DA.fx:(()=>{ const dc=[...new Set(list.map(e=>e.cur))]; return dc.length===1&&dc[0]===t.currency&&dc[0]!=="TWD"?list.reduce((a,e)=>a+Number(e.amount),0):null; })();
+    const dlab=DA?(DA.sc==="shared"?"全團":DA.sc==="mine"?"私人":(DA.ours?"我們這組":"我")):"";
+    const dayAmt=dfx!=null&&t.currency!=="TWD"?`<b class="num dhf">${dlab?`<span class="dhl">${dlab}</span>`:""}${curT(Math.round(dfx),t.currency)}</b><small class="num dht">${ntd(sum)}</small>`:`<b class="num dhf">${dlab?`<span class="dhl">${dlab}</span>`:""}${ntd(sum)}</b>`;
     const nd=t.start&&t.end?nights(t.start,t.end)+1:0, db=t.budget&&nd?t.budget/nd:0;
     const myDay=db&&C.me?C.exps.filter(e=>e.date===d).reduce((a,e)=>a+(sharesOf(e,finalTWD(e))[C.me]||0),0)+C.priv.filter(e=>e.date===d).reduce((a,e)=>a+finalTWD(e),0):0;
     const pct=db?myDay/db:0;
