@@ -943,7 +943,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.18-rc";
+const APP_VER = "2026.12.18-sc";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -1954,8 +1954,8 @@ function tripView(t){
   ${S.tab!=="list"?tabTitle():heroCard(t,C,budget,daily,todayMine)}`}
   ${S.tab==="list"?todayCard(t):""}
   <div class="stickybar" id="stickybar">
-    ${(()=>{ const u=C.me&&unitOfMember(t,C.me); const ours=u&&u.members.length>1; const mine=C.me?(ours?u.members.reduce((a,id)=>a+(C.share[id]||0),0)+C.privTotal:C.myShare+C.privTotal):C.total; const f=C.me?fxMine(t,C,ours?u.members:[C.me],null):fsum;
-      return `<div class="compact"><span class="nm">${C.me?(ours?"我們這組花了":"我這趟花了"):"全團花了"}${t.kitty?.enabled?`<div class="tiny num" style="font-weight:400">公費 ${kittyBig(t,C)}</div>`:""}</span>${S.tab==="plan"?"":`<div class="am">${f!=null?`<b class="num">${curT(Math.round(f),fc)}</b><div class="tiny num">${ntdT(mine)}</div>`:`<b class="num">${ntdT(mine)}</b>`}</div>`}</div>`; })()}
+    ${(()=>{ const A=scopeAmt(t,C,null); const mine=A.twd; const f=A.fx;
+      return `<div class="compact"><span class="nm">${C.me?A.label:"全團花了"}${t.kitty?.enabled?`<div class="tiny num" style="font-weight:400">公費 ${kittyBig(t,C)}</div>`:""}</span>${S.tab==="plan"?"":`<div class="am">${f!=null?`<b class="num">${curT(Math.round(f),fc)}</b><div class="tiny num">${ntdT(mine)}</div>`:`<b class="num">${ntdT(mine)}</b>`}</div>`}</div>`; })()}
   </div>
   <div class="wrap">${S.note?`<div class="note">${esc(S.note)}</div>`:""}${
     S.tab==="list"?listTab(t,C):S.tab==="split"?splitTab(t,C):S.tab==="wallet"?walletTab(t,C):S.tab==="stat"?statTab(t,C):S.tab==="plan"?planTab(t):setTab(t)}<div style="height:${S.tab==="plan"?0:76}px" aria-hidden="true"></div></div>
@@ -1985,6 +1985,20 @@ function filterBar(t){
       <select class="inp" id="fmet"><option value="">全部方式</option>${Object.entries(METHODS).map(([k,n])=>`<option value="${k}" ${f.method===k?"selected":""}>${n}</option>`).join("")}</select>
     </div>`;
 }
+/* 上方金額跟著「全部／共同／只有我」切換 */
+function scopeOf(C){ return C.priv.length?(S.lscope||"all"):"all"; }
+function scopeAmt(t,C,date){
+  const sc=C.me?scopeOf(C):"shared"; const u=C.me&&unitOfMember(t,C.me); const ours=!!(u&&u.members.length>1); const ids=C.me?(ours?u.members:[C.me]):[];
+  const fc=t.currency, fr=S.rates?.rates?.[fc], ftr=fr?(fr[3]||fr[1]):0, foreign=!!(fc&&fc!=="TWD"&&ftr);
+  const amt=e=>e.cur===fc?Number(e.amount)||0:finalTWD(e)/ftr;
+  const ex=C.exps.filter(e=>!date||e.date===date), pv=C.priv.filter(e=>!date||e.date===date);
+  const shareTW=ex.reduce((a,e)=>{ const sh=sharesOf(e,finalTWD(e)); return a+ids.reduce((b,id)=>b+(sh[id]||0),0); },0);
+  const privTW=pv.reduce((a,e)=>a+finalTWD(e),0), allTW=ex.reduce((a,e)=>a+finalTWD(e),0);
+  const shareFx=foreign&&C.me?fxMine(t,C,ids,date,false):null, privFx=foreign?pv.reduce((a,e)=>a+amt(e),0):null, allFx=foreign?ex.reduce((a,e)=>a+amt(e),0):null;
+  if(sc==="shared") return {sc,ours,label:"全團共同花費",twd:allTW,fx:allFx,shareTW,shareFx,privTW,privFx,allTW,allFx};
+  if(sc==="mine") return {sc,ours,label:"我的私人花費",twd:privTW,fx:privFx,shareTW,shareFx,privTW,privFx,allTW,allFx};
+  return {sc,ours,label:ours?"我們這組花了":"我這趟花了",twd:shareTW+privTW,fx:foreign?shareFx+privFx:null,shareTW,shareFx,privTW,privFx,allTW,allFx};
+}
 function heroCard(t,C,budget,daily,todayMine){
   const u=C.me&&unitOfMember(t,C.me); const ours=u&&u.members.length>1;
   const ids=C.me?(ours?u.members:[C.me]):null;
@@ -1999,12 +2013,14 @@ function heroCard(t,C,budget,daily,todayMine){
   return `<div class="hero" id="hero">
     <div class="hk">${dest?`<span class="hdot" aria-hidden="true"></span>`:""}<span class="grow">${esc([place,ph].filter(Boolean).join("・")||t.currency)}</span>
       ${fc!=="TWD"?`<button class="hconv" id="convBtn" aria-label="快速換算">${ic("swap")}<span>換算</span></button>`:""}</div>
-    <div class="hl">${C.me?(ours?"我們這組花了":"我這趟花了"):"全團花了"}</div>
-    <div class="v num">${foreign?curT(Math.round(mineFx),fc):ntdT(mine)}</div>
-    <div class="hs num">${foreign?`約合 ${ntdT(mine)}`:""}${C.me&&todayMine?`${foreign?"・":""}今天 ${moneyT(t,todFx,todayMine)}`:""}</div>
-    ${budget?`<div class="hbar ${used>1?"over":used>.8?"warn":""}"><i style="width:${Math.min(100,used*100)}%"></i></div>
+    ${(()=>{ const A=scopeAmt(t,C,null), T=scopeAmt(t,C,today()), fg=A.fx!=null, M=(fx,tw)=>moneyT(t,fx,tw);
+      const foot=!C.me?"":A.sc==="shared"?`${A.ours?"我們這組":"我"}分攤 ${M(A.shareFx,A.shareTW)}`:A.sc==="mine"?`共 ${C.priv.length} 筆，只有你看得到`:(A.privTW>0.5?`共同分攤 ${M(A.shareFx,A.shareTW)}・私人 ${M(A.privFx,A.privTW)}`:`全團 ${M(A.allFx,A.allTW)}`);
+      return `<div class="hl">${C.me?A.label:"全團花了"}</div>
+    <div class="v num">${fg?curT(Math.round(A.fx),fc):ntdT(A.twd)}</div>
+    <div class="hs num">${fg?`約合 ${ntdT(A.twd)}`:""}${T.twd>0.5?`${fg?"・":""}今天 ${M(T.fx,T.twd)}`:""}</div>
+    ${A.sc==="all"&&budget?`<div class="hbar ${used>1?"over":used>.8?"warn":""}"><i style="width:${Math.min(100,used*100)}%"></i></div>
       <div class="hbl"><span>預算用了 ${Math.round(used*100)}%</span><span class="${used>1?"neg":""}">${used>1?"超出 "+ntdT(C.myShare-budget):"剩 "+ntdT(budget-C.myShare)}</span></div>`:""}
-    ${C.me?`<div class="hfoot num">全團 ${allFx!=null?curT(Math.round(allFx),fc):ntdT(C.total)}</div>`:""}
+    ${foot?`<div class="hfoot num">${foot}</div>`:""}`; })()}
   </div>
   ${t.kitty?.enabled?(()=>{ const ps=kittyMain(t,C); const ratio=C.kittyIn?C.kittyBal/C.kittyIn:0; const low=C.kittyIn>0&&ratio<.15;
     return `<button class="kitrow ${low?"low":""}" id="kstrip">${ic("kitty")}<span class="grow">公費${low?"快用完了":"剩"}<small>保管人 ${esc(nameOf(t,t.kitty.keeper))}</small></span>
@@ -2093,9 +2109,9 @@ function listRows(t,C,rows){
   const by={}; rows.forEach(e=>(by[e.date]||=[]).push(e));
   return Object.keys(by).sort().reverse().map(d=>{
     const list=by[d].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    const sum=list.filter(e=>!e.private).reduce((a,e)=>a+finalTWD(e),0);
+    const sum=list.reduce((a,e)=>a+finalTWD(e),0);
     const dayN=t.start?nights(t.start,d)+1:0;
-    const shared=list.filter(e=>!e.private); const dc=[...new Set(shared.map(e=>e.cur))];
+    const shared=list; const dc=[...new Set(shared.map(e=>e.cur))];
     const dayAmt=dc.length===1&&dc[0]!=="TWD"?`<b class="num dhf">${curT(shared.reduce((a,e)=>a+Number(e.amount),0),dc[0])}</b><small class="num dht">${ntd(sum)}</small>`:`<b class="num dhf">${ntd(sum)}</b>`;
     const nd=t.start&&t.end?nights(t.start,t.end)+1:0, db=t.budget&&nd?t.budget/nd:0;
     const myDay=db&&C.me?C.exps.filter(e=>e.date===d).reduce((a,e)=>a+(sharesOf(e,finalTWD(e))[C.me]||0),0)+C.priv.filter(e=>e.date===d).reduce((a,e)=>a+finalTWD(e),0):0;
@@ -4411,7 +4427,7 @@ function bindTrip(t){
   $("#stPend")&&($("#stPend").onclick=()=>goTab("wallet",{drill:true}));
   $("#reviewBtn")&&($("#reviewBtn").onclick=()=>reviewSheet(t));
   $("#mapBtn")&&($("#mapBtn").onclick=()=>mapSheet(t));
-  $$("[data-sc2]").forEach(b=>b.onclick=()=>{ S.lscope=b.dataset.sc2; render(); });
+  $$("[data-sc2]").forEach(b=>b.onclick=()=>{ S.lscope=b.dataset.sc2; const y=window.scrollY; render(); window.scrollTo(0,y); });
   $("#convBtn")&&($("#convBtn").onclick=()=>{ dismissCoach(); convSheet(t); });
   showConvCoach();
   $("#tcConv")&&($("#tcConv").onclick=()=>convSheet(t));
