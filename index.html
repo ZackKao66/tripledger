@@ -822,6 +822,16 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 @keyframes enIn{from{opacity:0;filter:blur(6px);letter-spacing:1.1em}to{opacity:.85;filter:blur(0);letter-spacing:.55em}}
 @keyframes lnIn{from{opacity:0;width:0}to{opacity:.35;width:40px}}
 @media (prefers-reduced-motion:reduce){#splash .cl{display:none}#splash .spl-zh,#splash .spl-en,#splash .spl-line{animation:none;background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}}
+.rcbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px}
+.rchead{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.rclist{max-height:260px;overflow:auto;margin:0 -4px}
+.rcit{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line2);cursor:pointer}
+.rcit:last-child{border-bottom:none}.rcit input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--acc,var(--ink))}
+.rcn{display:block;font-size:14px;line-height:1.35}.rco{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rca{font-size:14px;white-space:nowrap}
+.rcsum{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:13px;color:var(--sub)}
+.rcsum>div{display:flex;justify-content:space-between;padding:2px 0}
+.rcsum .rctot{color:var(--ink);font-weight:700;font-size:15px;padding-top:4px}
 </style>
 </head>
 <body>
@@ -933,7 +943,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.13-spl2";
+const APP_VER = "2026.12.18-rc";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -4928,7 +4938,7 @@ function expSheet(t,old,draft){
   const titleHist=(()=>{const seen=new Map();[...Object.values(S.entries).filter(e=>(e.kind||"expense")==="expense"),...Object.values(S.priv)].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(e=>{ if(e.title&&!seen.has(e.title)) seen.set(e.title,e); });return [...seen.values()].slice(0,40)})();
   let catTouched=!!old||!!draft?.catSet, methodTouched=!!old;
   if(isNew&&!draft&&canPriv){ try{ if(localStorage.getItem("tripsplit_privmode_"+t.id)) st.private=true; }catch(e){} }
-  openSheet(`<h3><span class="grow">${isNew?"記一筆":"編輯紀錄"}</span>${S.canImg&&!RO()?`<button class="scanbtn" id="escan">${ic("scan")}掃描收據</button>`:""}</h3>
+  openSheet(`<h3><span class="grow">${isNew?"記一筆":"編輯紀錄"}</span>${aiOK()&&!RO()?`<button class="scanbtn" id="escan">${ic("scan")}拍帳單</button>`:""}</h3>
     <div id="econflict"></div>
     ${canPriv?`<div class="seg s2 emode" id="emode"><button data-pm="0">${ic("users")}大家分帳</button><button data-pm="1">${ic("lock")}只記自己</button></div>`:""}
     ${recent.length?`<div class="recent">${recent.map((e,i)=>`<button data-rc="${i}"><b>${esc(e.title)}</b><span class="num">${curT(e.amount,e.cur)}</span>　${METHODS[e.method]||""}</button>`).join("")}</div>`:""}
@@ -5162,6 +5172,7 @@ function expSheet(t,old,draft){
   });
   // 掃描收據
   $("#escan")&&($("#escan").onclick=()=>{ const f=$("#receiptFile"); f.value=""; f.onchange=()=>{ if(f.files[0]) scanReceipt(f.files[0],t,st,draw); }; f.click(); });
+  if(st.items&&st.items.length) rcItemsView(t,st,draw,null);
   watchEditing(t,old,cur=>expSheet(S.trips[t.id]||t,cur));
   const doSave=async()=>{
     const amt=parseNum(st.amount);
@@ -5187,7 +5198,7 @@ function expSheet(t,old,draft){
       payer:st.private?me:st.payer,split:st.private?[me]:st.split,splitMode:st.private?"equal":(st.splitMode==="unit"&&!UN?"equal":st.splitMode),weights:st.private?{}:weights,groups:st.private?null:groups,private:!!st.private,
       reimb:(!st.private&&st.payer!==KITTY&&t.kitty?.enabled&&st.reimb)||"",reimbAt:st.reimb==="done"?(old?.reimb==="done"?old.reimbAt:Date.now()):null,
       createdBy:old?.createdBy||S.uid||null,createdAt:old?.createdAt||Date.now(),updatedBy:S.uid||null,updatedAt:Date.now(),
-      hasReceipt:!!(rcData||(old?.hasReceipt&&!rcRemoved))};
+      hasReceipt:!!(rcData||(old?.hasReceipt&&!rcRemoved)),items:Array.isArray(st.items)&&st.items.length?st.items.filter(x=>x.on!==false).slice(0,60).map(x=>({name:x.name,zh:x.zh||"",qty:x.qty||1,amount:x.amount})):(old?.items||null)};
     const C0=t.kitty?.enabled?compute(t):null;
     try{
       if(old && !!old.private!==!!e.private) await Store.del(t.id,old);
@@ -5256,35 +5267,52 @@ async function compressImg(file){
 }
 
 /* 收據辨識 */
+/* 拍帳單：Gemini 讀出店名、日期、品項明細（附中文翻譯）、稅與折扣，自動填入；可以只勾自己的品項 */
 async function scanReceipt(file,t,st,draw){
   compressImg(file).then(d=>{ try{ st._setRc&&st._setRc(d); }catch(e){} }).catch(()=>{});
-  const box=$("#escanst"); if(!box) return;
-  const ctl=new AbortController();
-  box.innerHTML=`<div class="note g" style="display:flex;align-items:center;gap:10px"><span class="spin"></span><span class="grow">辨識收據中，約需數秒</span><button class="lnk" id="scanStop">取消</button></div>`;
-  $("#scanStop").onclick=()=>ctl.abort();
-  const cats=catsOf(t).map(c=>`${c.id}=${c.name}`).join(", ");
-  const prompt=`你是旅遊記帳助理。請讀取這張收據或發票照片，回傳單一 JSON 物件，不要其他文字：
-{"amount": 數字(實付總額，含稅，不含幣別符號), "currency": "ISO 4217 幣別代碼", "merchant": "店名", "title": "10 字內繁體中文簡短品項或店名", "date": "YYYY-MM-DD 或 null", "category": "分類 id", "isTaxFree": true/false, "address": "收據上的店家地址或 null"}
-旅程目的地幣別為 ${t.currency}，若收據未標示幣別請使用 ${t.currency}。
-分類 id 只能從以下選一個：${cats}。
-無法辨識的欄位填 null。`;
+  const box=$("#escanst"); if(!box) return; let stop=false;
+  box.innerHTML=`<div class="note g" style="display:flex;align-items:center;gap:10px"><span class="spin"></span><span class="grow">正在讀取帳單和品項明細，約 5–15 秒</span><button class="lnk" id="scanStop">取消</button></div>`;
+  $("#scanStop").onclick=()=>{ stop=true; box.innerHTML=""; };
   try{
-    const r=await S.sample.json(prompt,{images:[file],signal:ctl.signal});
-    if(!r||typeof r!=="object") throw {code:"invalid_json"};
-    if(r.amount&&Number(r.amount)>0){ st.amount=String(Number(r.amount)); st.expr=st.amount; }
+    const img=await shotImg(file);
+    const r=await pushPost("/receipt-scan",{img,mime:"image/jpeg",cur:t.currency,cats:catsOf(t).map(c=>({id:c.id,name:c.name}))},true);
+    if(stop||!$("#escanst")) return;
+    if(!r.found||(!r.total&&!(r.items||[]).length)){ box.innerHTML=`<div class="note">看不出這張帳單的金額，請換一張清楚、整張入鏡的照片，或手動輸入。</div>`; return; }
     if(r.currency&&(r.currency==="TWD"||S.rates.rates[r.currency])) st.cur=r.currency;
-    if(r.title||r.merchant) st.title=String(r.title||r.merchant).slice(0,40);
-    if(!st.place&&(r.merchant||r.address)) st.place=mapSearch([r.merchant,r.address].filter(Boolean).join(" "),null);
+    if(r.titleZh||r.merchantZh||r.merchant) st.title=String(r.merchantZh||r.titleZh||r.merchant).slice(0,40);
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)) st.date=r.date;
-    if(r.category&&catsOf(t).some(c=>c.id===r.category)) st.cat=r.category;
-    if($("#eamt")){ $("#ecur").value=st.cur; $("#etitle").value=st.title; $("#edate").value=st.date; draw(); }
+    if(r.category&&catsOf(t).some(c=>c.id===r.category)){ st.cat=r.category; st.catSet=true; }
+    if(!st.place&&r.merchant) st.place=mapSearch(r.merchant,null);
+    st.items=(r.items||[]).map(x=>({...x,on:true})); st._rc={total:r.total,tax:r.tax,taxIncluded:r.taxIncluded,discount:r.discount,service:r.service,subtotal:r.subtotal,merchant:r.merchant,taxFree:r.taxFree};
+    if(r.total>0){ st.amount=String(r.total); st.expr=st.amount; }
+    if($("#eamt")){ $("#ecur").value=st.cur; $("#etitle").value=st.title; $("#edate")&&($("#edate").value=st.date); draw(); }
+    if(r.payment&&METHODS[r.payment]){ const mb=document.querySelector(`#emethod [data-m="${r.payment}"]`); mb&&mb.click(); }
     st._drawPlace&&st._drawPlace();
-    box.innerHTML=`<div class="note g">已自動填入${r.merchant?`「${esc(r.merchant)}」`:""}的資料，請確認金額與付款方式。${r.isTaxFree?"此筆為免稅消費。":""}</div>`;
+    rcItemsView(t,st,draw,r);
   }catch(e){
-    const m={cancelled:"",not_granted:"未授權使用辨識功能",rate_limited:"辨識次數過多，請稍後再試",image_rejected:"無法讀取這張照片，請換一張清晰的照片",invalid_json:"無法辨識這張收據，請手動輸入"}[e?.code];
-    box.innerHTML=m===""?"":`<div class="note">${esc(m||"辨識失敗，請手動輸入")}</div>`;
-    if(e?.code==="not_granted"||e?.code==="sampling_disabled"){ S.canImg=false; $("#escan")?.remove(); }
+    if(stop) return;
+    box.innerHTML=`<div class="note">${/limit|429/.test(e.message||"")?"今天的辨識次數已用完，明天再試。":"暫時無法辨識，請稍後再試或手動輸入。"}</div>`;
   }
+}
+/* 品項明細：勾選要記的品項，金額自動重算（稅、折扣按比例分攤） */
+function rcItemsView(t,st,draw,r){
+  const box=$("#escanst"); if(!box||!st.items||!st.items.length){ if(box&&r) box.innerHTML=`<div class="note g">已帶入${r.merchant?`「${esc(r.merchant)}」`:""}的金額，請確認付款方式。${r.taxFree?"此筆為免稅消費。":""}</div>`; return; }
+  const live=!!r, R=st._rc||{}; const cur=st.cur, f=v=>curT(v,cur);
+  const sumAll=st.items.reduce((a,x)=>a+(+x.amount||0),0);
+  const ratio=live&&R.total>0&&sumAll>0?R.total/sumAll:1;
+  const paint=()=>{ const on=st.items.filter(x=>x.on!==false), all=on.length===st.items.length, part=on.reduce((a,x)=>a+(+x.amount||0),0);
+    box.innerHTML=`<div class="rcbox">
+      <div class="rchead"><b>${live?`讀到 ${st.items.length} 個品項`:`品項明細（${st.items.length}）`}</b>${live?`<button class="lnk" id="rcAll">${all?"全不選":"全選"}</button>`:""}</div>
+      <div class="rclist">${st.items.map((x,i)=>`<label class="rcit">${live?`<input type="checkbox" data-rci="${i}" ${x.on!==false?"checked":""}>`:""}<span class="grow" style="min-width:0"><span class="rcn">${esc(x.zh||x.name)}${x.qty>1?` <span class="tiny">×${x.qty}</span>`:""}</span>${x.zh&&x.zh!==x.name?`<span class="tiny rco">${esc(x.name)}</span>`:""}</span><span class="num rca">${f(+x.amount||0)}</span></label>`).join("")}</div>
+      ${live?`<div class="rcsum">${R.tax&&!R.taxIncluded?`<div><span>稅</span><span class="num">${f(R.tax)}</span></div>`:R.tax?`<div><span>內含稅</span><span class="num">${f(R.tax)}</span></div>`:""}${R.service?`<div><span>服務費</span><span class="num">${f(R.service)}</span></div>`:""}${R.discount?`<div><span>折扣</span><span class="num">−${f(R.discount)}</span></div>`:""}
+        <div class="rctot"><span>${all?"帳單合計":`已選 ${on.length} 項${Math.abs(ratio-1)>.001?"（含稅、折扣按比例）":""}`}</span><span class="num">${f(all?R.total:Math.round(part*ratio*100)/100)}</span></div></div>
+        <div class="tiny" style="margin-top:6px">${all?"只想記自己的品項？取消勾選別人的就好。":"金額已改成勾選品項的小計。"}${R.taxFree?"此筆為免稅消費。":""}</div>`:""}
+    </div>`;
+    $$("[data-rci]").forEach(c=>c.onchange=()=>{ st.items[+c.dataset.rci].on=c.checked; recalc(); });
+    $("#rcAll")&&($("#rcAll").onclick=e=>{ e.preventDefault(); const v=!st.items.every(x=>x.on!==false); st.items.forEach(x=>x.on=v); recalc(); }); };
+  const recalc=()=>{ const on=st.items.filter(x=>x.on!==false), all=on.length===st.items.length;
+    const v=all?R.total:Math.round(on.reduce((a,x)=>a+(+x.amount||0),0)*ratio*100)/100; st.amount=v>0?String(v):""; st.expr=st.amount; draw(); paint(); };
+  paint();
 }
 
 boot();

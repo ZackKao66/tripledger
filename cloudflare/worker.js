@@ -351,6 +351,38 @@ If the flight number does not exist or you are not reasonably sure of the route,
   if (out.found) await env.PUSH.put(ck, JSON.stringify(out), { expirationTtl: 7 * 86400 });
   return json({ ok: true, ...out }, 200, origin);
 }
+// 收據／帳單辨識：讀出店名、日期、品項明細、稅、折扣、合計（是「讀」不是「猜」）
+async function receiptScan(b, uid, env, origin) {
+  if (!env.GEMINI_KEY) return json({ error: "AI 未設定" }, 503, origin);
+  const img = String(b.img || ""), mime = /^image\/(jpeg|png|webp)$/.test(b.mime || "") ? b.mime : "image/jpeg";
+  if (!/^[A-Za-z0-9+/=]+$/.test(img) || img.length < 1000) return json({ error: "bad", detail: "圖片讀取失敗" }, 400, origin);
+  if (img.length > 2_800_000) return json({ error: "bad", detail: "圖片太大" }, 413, origin);
+  const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), rk = `rs:${uid}:${day}`;
+  const used = +(await env.PUSH.get(rk) || 0); if (used >= 60) return json({ error: "limit", detail: "今天的收據辨識次數已用完，明天再試" }, 429, origin);
+  await env.PUSH.put(rk, String(used + 1), { expirationTtl: 90000 });
+  const cur = /^[A-Z]{3}$/.test(b.cur || "") ? b.cur : "JPY";
+  const cats = (Array.isArray(b.cats) ? b.cats : []).slice(0, 30).map(c => `${String(c.id).slice(0, 20)}=${String(c.name).slice(0, 12)}`).join(", ");
+  const ask = `This image is a receipt, bill or invoice (often Japanese, Korean, Thai, English or Chinese).
+Read ONLY what is printed. Never invent items or prices. If something is not legible use null.
+Return ONLY JSON:
+{"merchant":"store name as printed","merchantZh":"store name in Traditional Chinese (translate or transliterate; keep brand names)","date":"YYYY-MM-DD or null","time":"HH:MM or null","currency":"ISO 4217 code (if not printed use ${cur})",
+"items":[{"name":"item name as printed","zh":"short Traditional Chinese translation (max 14 chars)","qty":number,"amount":number (line total as printed, after line discounts)}],
+"subtotal":number|null,"tax":number|null,"taxIncluded":true|false (true if prices already include tax, e.g. 内税/税込),"discount":number|null (positive number for total discounts/coupons),"service":number|null,"total":number (final amount paid),
+"payment":"cash"|"card"|"mobile"|"ic"|null (from 現金/お預り/クレジット/カード/PayPay/Suica/IC etc.),"taxFree":true|false,"category":"one id from: ${cats || "food, shop, transport, stay, ticket, other"}","titleZh":"max 10 Traditional Chinese chars describing the purchase"}
+Do not list tax, subtotal, change (お釣り), cash tendered (お預り) or points as items.`;
+  const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: mime, data: img } }, { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 4000, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } } }, AI_MODELS, 50000);
+  if (!r.ok) return json({ error: "ai", detail: String(r.err || "").replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 160) }, 502, origin);
+  let o = null; try { const m = String(r.text || "").match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; } catch {}
+  if (!o) return json({ ok: true, found: false }, 200, origin);
+  const num = x => { const n = Number(String(x ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) && String(x ?? "").trim() !== "" ? Math.round(n * 100) / 100 : null; };
+  const str = (x, n) => x == null ? "" : String(x).slice(0, n);
+  const items = (Array.isArray(o.items) ? o.items : []).slice(0, 60).map(x => ({ name: str(x.name, 60), zh: str(x.zh, 20), qty: Math.max(1, Math.min(999, Math.round(num(x.qty) || 1))), amount: num(x.amount) })).filter(x => x.name && x.amount != null);
+  const out = { ok: true, found: true, merchant: str(o.merchant, 60), merchantZh: str(o.merchantZh, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(o.date || "") ? o.date : "", time: /^\d{1,2}:\d{2}$/.test(o.time || "") ? o.time : "",
+    currency: /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : cur, items, subtotal: num(o.subtotal), tax: num(o.tax), taxIncluded: !!o.taxIncluded, discount: num(o.discount), service: num(o.service), total: num(o.total),
+    payment: ["cash", "card", "mobile", "ic"].includes(o.payment) ? o.payment : null, taxFree: !!o.taxFree, category: str(o.category, 20), titleZh: str(o.titleZh, 20) };
+  if (out.total == null && items.length) out.total = Math.round(items.reduce((a, x) => a + x.amount, 0) * 100) / 100;
+  return json(out, 200, origin);
+}
 // 訂單截圖帶入：讀圖上的航班資料（是「讀」不是「猜」），可一次多班（去程＋回程）
 async function flightScan(b, uid, env, origin) {
   if (!env.GEMINI_KEY) return json({ error: "AI 未設定" }, 503, origin);
@@ -536,6 +568,7 @@ export default {
     if (path === "/place-ai") return placeAI(b, uid, env, origin);
     if (path === "/flight-ai") return flightAI(b, uid, env, origin);
     if (path === "/flight-scan") return flightScan(b, uid, env, origin);
+    if (path === "/receipt-scan") return receiptScan(b, uid, env, origin);
     if (path === "/subscribe") {
       const s = b.sub;
       if (!s?.endpoint || !s?.keys?.p256dh || !s?.keys?.auth) return json({ error: "bad subscription" }, 400, origin);
