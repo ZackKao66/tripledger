@@ -944,7 +944,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.18-sc2";
+const APP_VER = "2026.12.19-rc2";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -3217,7 +3217,7 @@ function flightView(t,f){
 }
 /* 訂單截圖帶入：AI 讀截圖上的字（不是猜），一次可帶入去程＋回程 */
 async function shotImg(file){
-  const bmp=await createImageBitmap(file);
+  let bmp; try{ bmp=await createImageBitmap(file); }catch(e){ bmp=await new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror=()=>rej(new Error("照片格式無法讀取")); im.src=u; }); }
   for(const [mw,mh,q] of [[1080,2600,.8],[900,2200,.7],[720,1800,.6]]){
     const sc=Math.min(1,mw/bmp.width,mh/bmp.height);
     const cv=document.createElement("canvas"); cv.width=Math.round(bmp.width*sc); cv.height=Math.round(bmp.height*sc);
@@ -5298,7 +5298,7 @@ async function scanReceipt(file,t,st,draw){
     const img=await shotImg(file);
     const r=await pushPost("/receipt-scan",{img,mime:"image/jpeg",cur:t.currency,cats:catsOf(t).map(c=>({id:c.id,name:c.name}))},true);
     if(stop||!$("#escanst")) return;
-    if(!r.found||(!r.total&&!(r.items||[]).length)){ box.innerHTML=`<div class="note">看不出這張帳單的金額，請換一張清楚、整張入鏡的照片，或手動輸入。</div>`; return; }
+    if(!r.found||(!r.total&&!(r.items||[]).length)){ box.innerHTML=`<div class="note">看不出這張帳單的金額，請換一張清楚、整張入鏡的照片，或手動輸入。${r.detail?`<div class="tiny" style="margin-top:4px">${esc(r.detail)}</div>`:""}</div>`; return; }
     if(r.currency&&(r.currency==="TWD"||S.rates.rates[r.currency])) st.cur=r.currency;
     if(r.titleZh||r.merchantZh||r.merchant) st.title=String(r.merchantZh||r.titleZh||r.merchant).slice(0,40);
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)) st.date=r.date;
@@ -5312,7 +5312,7 @@ async function scanReceipt(file,t,st,draw){
     rcItemsView(t,st,draw,r);
   }catch(e){
     if(stop) return;
-    box.innerHTML=`<div class="note">${/limit|429/.test(e.message||"")?"今天的辨識次數已用完，明天再試。":"暫時無法辨識，請稍後再試或手動輸入。"}</div>`;
+    const em=String(e&&e.message||e||""); box.innerHTML=`<div class="note">${/limit|429/.test(em)?"今天的辨識次數已用完，明天再試。":"暫時無法辨識，請稍後再試或手動輸入。"}<div class="tiny" style="margin-top:4px;word-break:break-all">原因：${esc(em.replace(/^push /,"錯誤 ").slice(0,200))}</div></div>`;
   }
 }
 /* 品項明細：勾選要記的品項，金額自動重算（稅、折扣按比例分攤） */

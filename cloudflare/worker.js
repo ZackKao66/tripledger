@@ -370,10 +370,10 @@ Return ONLY JSON:
 "subtotal":number|null,"tax":number|null,"taxIncluded":true|false (true if prices already include tax, e.g. 内税/税込),"discount":number|null (positive number for total discounts/coupons),"service":number|null,"total":number (final amount paid),
 "payment":"cash"|"card"|"mobile"|"ic"|null (from 現金/お預り/クレジット/カード/PayPay/Suica/IC etc.),"taxFree":true|false,"category":"one id from: ${cats || "food, shop, transport, stay, ticket, other"}","titleZh":"max 10 Traditional Chinese chars describing the purchase"}
 Do not list tax, subtotal, change (お釣り), cash tendered (お預り) or points as items.`;
-  const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: mime, data: img } }, { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 4000, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } } }, AI_MODELS, 50000);
-  if (!r.ok) return json({ error: "ai", detail: String(r.err || "").replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 160) }, 502, origin);
+  const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: mime, data: img } }, { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 6000, responseMimeType: "application/json" } }, ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.6-flash"], 28000);
+  if (!r.ok) return json({ error: "ai", detail: String(r.err || "").replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 200) }, 502, origin);
   let o = null; try { const m = String(r.text || "").match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; } catch {}
-  if (!o) return json({ ok: true, found: false }, 200, origin);
+  if (!o) return json({ ok: true, found: false, detail: "回覆格式不完整：" + String(r.text || "").slice(0, 80) }, 200, origin);
   const num = x => { const n = Number(String(x ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) && String(x ?? "").trim() !== "" ? Math.round(n * 100) / 100 : null; };
   const str = (x, n) => x == null ? "" : String(x).slice(0, n);
   const items = (Array.isArray(o.items) ? o.items : []).slice(0, 60).map(x => ({ name: str(x.name, 60), zh: str(x.zh, 20), qty: Math.max(1, Math.min(999, Math.round(num(x.qty) || 1))), amount: num(x.amount) })).filter(x => x.name && x.amount != null);
@@ -546,6 +546,15 @@ export default {
         const t0 = Date.now(); const r = await gemini(env, body, [m], 30000);
         out.tests.push({ name: name + " / " + m, ok: r.ok, secs: ((Date.now() - t0) / 1000).toFixed(1), reply: r.ok ? r.text.slice(0, 300) : undefined, error: r.ok ? undefined : String(r.err).replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 300) });
         }
+      }
+      return new Response(JSON.stringify(out, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } });
+    }
+    if (req.method === "GET" && path === "/vision-test") {
+      const png = "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC";
+      const out = { relay: !!env.GEMINI_RELAY, tests: [] };
+      for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.6-flash"]) {
+        const t0 = Date.now(); const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: "image/png", data: png } }, { text: "What color is this image? Reply with one word." }] }], generationConfig: { temperature: 0, maxOutputTokens: 50 } }, [m], 28000);
+        out.tests.push({ model: m, ok: r.ok, secs: ((Date.now() - t0) / 1000).toFixed(1), reply: r.ok ? r.text.slice(0, 60) : undefined, error: r.ok ? undefined : String(r.err).replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 300) });
       }
       return new Response(JSON.stringify(out, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
