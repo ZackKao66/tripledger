@@ -556,7 +556,7 @@ details.set .body{padding:0 18px 18px;border-top:1px solid var(--line2);padding-
 .invcard .ivs{margin:14px 0 0;padding:12px 0 0 20px;border-top:1px solid rgba(243,239,230,.2);font-size:14px;line-height:1.9;opacity:.92}
 .payinfo{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri-soft,var(--line2));}
 .payinfo .pi{font-size:14px;font-weight:600;white-space:pre-wrap;word-break:break-all;line-height:1.5;margin-top:2px}
-.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;align-items:flex-end;justify-content:space-around;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px 8px calc(6px + env(safe-area-inset-bottom));z-index:30}
+.bnav{position:fixed;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:480px;display:flex;align-items:flex-end;justify-content:space-around;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px 8px calc(6px + env(safe-area-inset-bottom));z-index:30}
 .bnav button[data-tab]{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:color-mix(in srgb,var(--sub) 65%,var(--ink));min-height:54px}
 .bnav button[data-tab] svg.i{width:22px;height:22px}
 .bnav button.on{color:var(--tabline,var(--ink));font-weight:700}
@@ -955,7 +955,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.20-pm";
+const APP_VER = "2026.12.20-nav";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -1732,6 +1732,15 @@ function setHash(h){ try{ if(location.hash!=="#"+h) location.hash=h; }catch(e){}
 function fitHero(){ const v=document.querySelector("#hero .v"); if(!v) return; let f=34; v.style.fontSize=""; while(v.scrollWidth>v.clientWidth+1&&f>20){ f-=2; v.style.fontSize=f+"px"; } }
 function onScroll(){ const h=$("#hero"), b=$("#stickybar"); if(!h||!b) return; b.classList.toggle("on", h.getBoundingClientRect().bottom<0); }
 window.addEventListener("scroll",onScroll,{passive:true});
+/* iPhone 主畫面 App：從相機、相簿、鍵盤或背景回來時，底部選單偶爾會卡在畫面中間。這裡強制重新定位。 */
+function fixFixed(){ const go=()=>{ const y=window.scrollY; window.scrollTo(window.scrollX,y+1); window.scrollTo(window.scrollX,y);
+    const n=document.querySelector(".bnav"); if(n){ n.style.display="none"; void n.offsetHeight; n.style.display=""; } };
+  requestAnimationFrame(go); setTimeout(go,250); setTimeout(go,700); }
+["pageshow","focus","orientationchange"].forEach(ev=>window.addEventListener(ev,fixFixed));
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") fixFixed(); });
+document.addEventListener("focusout",e=>{ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(fixFixed,60); });
+document.addEventListener("change",e=>{ if(e.target&&e.target.type==="file") fixFixed(); },true);
+if(window.visualViewport) visualViewport.addEventListener("resize",()=>{ clearTimeout(window.__vvT); window.__vvT=setTimeout(fixFixed,120); });
 window.addEventListener("online",()=>{ toast("已恢復連線"); render(); });
 window.addEventListener("offline",()=>{ render(); });
 const offlineBanner=()=>navigator.onLine===false&&S.mode!=="local"?`<div class="banner">${ic("spark")}<span>目前沒有網路，可以照常記帳。新紀錄會先存在這台手機，恢復連線後自動同步給旅伴。</span></div>`:"";
