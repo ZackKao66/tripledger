@@ -955,7 +955,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.20-nav";
+const APP_VER = "2026.12.20-fast";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -3240,9 +3240,9 @@ function flightView(t,f){
   $("#fvEdit")&&($("#fvEdit").onclick=()=>flightSheet(t,f,()=>{ closeSheet(); render(); }));
 }
 /* 訂單截圖帶入：AI 讀截圖上的字（不是猜），一次可帶入去程＋回程 */
-async function shotImg(file){
+async function shotImg(file,prof){
   let bmp; try{ bmp=await createImageBitmap(file); }catch(e){ bmp=await new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror=()=>rej(new Error("照片格式無法讀取")); im.src=u; }); }
-  for(const [mw,mh,q] of [[1080,2600,.8],[900,2200,.7],[720,1800,.6]]){
+  for(const [mw,mh,q] of (prof||[[1080,2600,.8],[900,2200,.7],[720,1800,.6]])){
     const sc=Math.min(1,mw/bmp.width,mh/bmp.height);
     const cv=document.createElement("canvas"); cv.width=Math.round(bmp.width*sc); cv.height=Math.round(bmp.height*sc);
     cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
@@ -5317,12 +5317,13 @@ async function compressImg(file){
 async function scanReceipt(file,t,st,draw){
   compressImg(file).then(d=>{ try{ st._setRc&&st._setRc(d); }catch(e){} }).catch(()=>{});
   const box=$("#escanst"); if(!box) return; let stop=false;
-  box.innerHTML=`<div class="note g" style="display:flex;align-items:center;gap:10px"><span class="spin"></span><span class="grow">正在讀取帳單和品項明細，約 5–15 秒</span><button class="lnk" id="scanStop">取消</button></div>`;
+  box.innerHTML=`<div class="note g" style="display:flex;align-items:center;gap:10px"><span class="spin"></span><span class="grow">正在準備照片…</span><button class="lnk" id="scanStop">取消</button></div>`;
   $("#scanStop").onclick=()=>{ stop=true; box.innerHTML=""; };
   try{
-    const img=await shotImg(file);
+    const t0=Date.now(), tick=setInterval(()=>{ const el=box.querySelector(".grow"); if(!el||stop){ clearInterval(tick); return; } const sec=Math.round((Date.now()-t0)/1000); el.textContent=sec<3?"正在上傳帳單…":`正在讀取品項明細…（${sec} 秒）`; },500);
+    let img; try{ img=await shotImg(file,[[860,2000,.72],[760,1800,.62],[640,1500,.55]]); }catch(e){ clearInterval(tick); throw e; }
     const r=await pushPost("/receipt-scan",{img,mime:"image/jpeg",cur:t.currency,cats:catsOf(t).map(c=>({id:c.id,name:c.name}))},true);
-    if(stop||!$("#escanst")) return;
+    clearInterval(tick); if(stop||!$("#escanst")) return;
     if(!r.found||(!r.total&&!(r.items||[]).length)){ box.innerHTML=`<div class="note">看不出這張帳單的金額，請換一張清楚、整張入鏡的照片，或手動輸入。${r.detail?`<div class="tiny" style="margin-top:4px">${esc(r.detail)}</div>`:""}</div>`; return; }
     if(r.currency&&(r.currency==="TWD"||S.rates.rates[r.currency])) st.cur=r.currency;
     if(r.titleZh||r.merchantZh||r.merchant) st.title=String(r.merchantZh||r.titleZh||r.merchant).slice(0,40);

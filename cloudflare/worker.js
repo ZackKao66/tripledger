@@ -370,7 +370,7 @@ Return ONLY JSON:
 "subtotal":number|null,"tax":number|null,"taxIncluded":true|false (true if prices already include tax, e.g. 内税/税込),"discount":number|null (positive number for total discounts/coupons),"service":number|null,"total":number (final amount paid),
 "payment":"cash"|"card"|"mobile"|"ic"|null (from 現金/お預り/クレジット/カード/PayPay/Suica/IC etc.),"taxFree":true|false,"category":"one id from: ${cats || "food, shop, transport, stay, ticket, other"}","titleZh":"max 10 Traditional Chinese chars describing the purchase"}
 Do not list tax, subtotal, change (お釣り), cash tendered (お預り) or points as items.`;
-  const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: mime, data: img } }, { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 6000, responseMimeType: "application/json" } }, ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.6-flash"], 28000);
+  const r = await gemini(env, { contents: [{ parts: [{ inline_data: { mime_type: mime, data: img } }, { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 5000, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } } }, ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.6-flash"], 22000);
   if (!r.ok) return json({ error: "ai", detail: String(r.err || "").replace(/AIza[0-9A-Za-z_\-]+/g, "***").slice(0, 200) }, 502, origin);
   let o = null; try { const m = String(r.text || "").match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; } catch {}
   if (!o) return json({ ok: true, found: false, detail: "回覆格式不完整：" + String(r.text || "").slice(0, 80) }, 200, origin);
