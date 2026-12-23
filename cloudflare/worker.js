@@ -23,7 +23,7 @@ const json = (data, status, origin) => new Response(JSON.stringify(data), { stat
 const RATE_CUR = ["USD","HKD","GBP","AUD","CAD","SGD","CHF","JPY","ZAR","SEK","NZD","THB","PHP","IDR","EUR","KRW","VND","MYR","CNY"];
 const rnum = x => { const v = parseFloat(String(x ?? "").trim()); return isFinite(v) && v > 0 ? v : null; };
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-async function fetchBotRates(env, log) {
+async function fetchBotRates(env, log, useFinmind) {
   let rates = {}, updated = "";
   // 1) CSV
   try {
@@ -46,7 +46,7 @@ async function fetchBotRates(env, log) {
     } catch (e) { log.push("html err " + String(e.message || e).slice(0, 80)); }
   }
   // 3) FinMind 公開資料（來源同為臺灣銀行牌告；臺銀網站擋雲端主機時使用）
-  if (Object.values(rates).filter(v => v.some(Boolean)).length < 15) {
+  if (useFinmind && Object.values(rates).filter(v => v.some(Boolean)).length < 15) {
     rates = {}; let best = "";
     const start = new Date(Date.now() + 8 * 3600e3 - 7 * 86400e3).toISOString().slice(0, 10);
     for (const cur of RATE_CUR) {
@@ -622,11 +622,10 @@ export default {
     if (req.method === "GET" && path === "/rates") {
       let d = JSON.parse(await env.PUSH.get("rates:bot") || "null");
       const last = +(await env.PUSH.get("rates:checked") || 0), h = new Date(Date.now() + 8 * 3600e3).getUTCHours();
-      if (!d || (Date.now() - last > 3 * 3600e3 && h >= 8 && h <= 18)) { try { d = (await fetchBotRates(env, [])) || d; } catch (e) {} }
       if (!d) return json({ error: "no rates yet" }, 503, "*");
       return new Response(JSON.stringify(d), { headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=600" } });
     }
-    if (req.method === "GET" && path === "/rates-test") { const log = []; const d = await fetchBotRates(env, log); return new Response(JSON.stringify({ ok: !!d, updatedAt: d?.updatedAt, JPY: d?.rates?.JPY, log }, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } }); }
+    if (req.method === "GET" && path === "/rates-test") { const log = []; const d = await fetchBotRates(env, log, false); return new Response(JSON.stringify({ ok: !!d, updatedAt: d?.updatedAt, JPY: d?.rates?.JPY, log }, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } }); }
     if (req.method === "GET") return json({ ok: true, service: "旅帳推播", publicKey: VAPID_PUBLIC }, 200, origin);
     if (origin !== ALLOWED_ORIGIN) return json({ error: "origin" }, 403, origin);
     let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400, origin); }
