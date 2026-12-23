@@ -45,6 +45,18 @@ async function fetchBotRates(env, log) {
       const t = html.match(/牌價最新掛牌時間[^0-9]*(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})/); if (t) updated = t[1].replace(/\s+/, " ");
     } catch (e) { log.push("html err " + String(e.message || e).slice(0, 80)); }
   }
+  // 3) FinMind 公開資料（來源同為臺灣銀行牌告；臺銀網站擋雲端主機時使用）
+  if (Object.values(rates).filter(v => v.some(Boolean)).length < 15) {
+    rates = {}; let best = "";
+    const start = new Date(Date.now() + 8 * 3600e3 - 7 * 86400e3).toISOString().slice(0, 10);
+    await Promise.all(RATE_CUR.map(async cur => {
+      try { const r = await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanExchangeRate&data_id=${cur}&start_date=${start}`, { headers: { "User-Agent": "TripLedger" } });
+        const j = await r.json(); const last = (j.data || []).filter(x => x.cash_sell > 0 || x.spot_sell > 0).pop();
+        if (last) { rates[cur] = [rnum(last.cash_buy), rnum(last.cash_sell), rnum(last.spot_buy), rnum(last.spot_sell)]; if (last.date > best) best = last.date; } } catch (e) {}
+    }));
+    log.push("finmind " + Object.keys(rates).length + " " + best);
+    if (best) updated = best.replace(/-/g, "/");
+  }
   const ok = Object.values(rates).filter(v => v.some(Boolean)).length; log.push("ok " + ok);
   if (ok < 15) return null;
   if (!updated) { const d = new Date(Date.now() + 8 * 3600e3).toISOString(); updated = d.slice(0, 10).replace(/-/g, "/") + " " + d.slice(11, 16); }

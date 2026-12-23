@@ -61,13 +61,29 @@ for row in csv.reader(io.StringIO(text)):
     rates[cur] = [num(cells[b+1]), num(cells[s+1]), num(cells[b+2]), num(cells[s+2])]
 
 ok = sum(1 for v in rates.values() if any(v))
+updated = None
 if ok < 15:
-    print(f"資料不完整（{ok} 個幣別），不更新"); sys.exit(0)
+    # 臺銀擋 GitHub 機器時，改用 FinMind 公開資料（來源同為臺灣銀行牌告）
+    rates = {}; best = ""
+    start = (datetime.now(TPE) - timedelta(days=7)).strftime("%Y-%m-%d")
+    for cur in WANT:
+        try:
+            j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanExchangeRate&data_id={cur}&start_date={start}", headers={"User-Agent": "TripLedger"}), timeout=30).read())
+            rows = [x for x in j.get("data", []) if (x.get("cash_sell") or 0) > 0 or (x.get("spot_sell") or 0) > 0]
+            if rows:
+                x = rows[-1]; rates[cur] = [num(x["cash_buy"]), num(x["cash_sell"]), num(x["spot_buy"]), num(x["spot_sell"])]; best = max(best, x["date"])
+        except Exception as e:
+            print(cur, e)
+    ok = sum(1 for v in rates.values() if any(v))
+    if ok < 15:
+        print(f"資料不完整（{ok} 個幣別），不更新"); sys.exit(0)
+    updated = best.replace("-", "/"); day = best
 
-m = re.search(r"(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})", cd)
-t = datetime(*map(int, m.groups()), tzinfo=TPE) if m else datetime.now(TPE)
-updated = t.strftime("%Y/%m/%d %H:%M")
-day = t.strftime("%Y-%m-%d")
+if not updated:
+    m = re.search(r"(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})", cd)
+    t = datetime(*map(int, m.groups()), tzinfo=TPE) if m else datetime.now(TPE)
+    updated = t.strftime("%Y/%m/%d %H:%M")
+    day = t.strftime("%Y-%m-%d")
 
 data = {"updatedAt": updated, "source": "https://rate.bot.com.tw/xrt?Lang=zh-TW", "rates": rates}
 try:
