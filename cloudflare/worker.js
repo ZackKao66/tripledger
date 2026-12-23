@@ -49,11 +49,12 @@ async function fetchBotRates(env, log) {
   if (Object.values(rates).filter(v => v.some(Boolean)).length < 15) {
     rates = {}; let best = "";
     const start = new Date(Date.now() + 8 * 3600e3 - 7 * 86400e3).toISOString().slice(0, 10);
-    await Promise.all(RATE_CUR.map(async cur => {
+    for (const cur of RATE_CUR) {
       try { const r = await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanExchangeRate&data_id=${cur}&start_date=${start}`, { headers: { "User-Agent": "TripLedger" } });
         const j = await r.json(); const last = (j.data || []).filter(x => x.cash_sell > 0 || x.spot_sell > 0).pop();
-        if (last) { rates[cur] = [rnum(last.cash_buy), rnum(last.cash_sell), rnum(last.spot_buy), rnum(last.spot_sell)]; if (last.date > best) best = last.date; } } catch (e) {}
-    }));
+        if (last) { rates[cur] = [rnum(last.cash_buy), rnum(last.cash_sell), rnum(last.spot_buy), rnum(last.spot_sell)]; if (last.date > best) best = last.date; } else log.push(cur + " " + r.status + " " + String(j.msg || "").slice(0, 40)); } catch (e) { log.push(cur + " err"); }
+      await new Promise(r => setTimeout(r, 150));
+    }
     log.push("finmind " + Object.keys(rates).length + " " + best);
     if (best) updated = best.replace(/-/g, "/");
   }
