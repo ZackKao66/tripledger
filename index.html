@@ -955,7 +955,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.20-fx";
+const APP_VER = "2026.12.23-rate";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -1567,7 +1567,10 @@ const Store = {
 };
 
 async function loadRates(){
-  try{ const r=await fetch("rates.json?ts="+Date.now(),{cache:"no-store"}); if(r.ok){ const v=await r.json(); if(v&&v.rates&&v.updatedAt){ S.rates=v; } } }catch(e){}
+  { const take=v=>{ if(v&&v.rates&&v.updatedAt&&(!S.rates?.updatedAt||String(v.updatedAt)>String(S.rates.updatedAt))) S.rates=v; };
+    await Promise.all([
+      (PUSH.url?fetch(PUSH.url.replace(/\/$/,"")+"/rates",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(take):Promise.resolve()).catch(()=>{}),
+      fetch("rates.json?ts="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(take).catch(()=>{}) ]); }
   try{ const r=await fetch("rates-history.json?ts="+Date.now(),{cache:"no-store"}); if(r.ok){ const v=await r.json(); if(v&&typeof v==="object") S.rateHist=v; } }catch(e){}
   render();
 }

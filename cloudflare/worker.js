@@ -19,6 +19,47 @@ function cors(origin) {
 }
 const json = (data, status, origin) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", ...cors(origin) } });
 
+// ===== 臺灣銀行牌告匯率：由 Worker 每小時抓（GitHub 的機器被臺銀擋住），存在 KV，App 從 /rates 讀 =====
+const RATE_CUR = ["USD","HKD","GBP","AUD","CAD","SGD","CHF","JPY","ZAR","SEK","NZD","THB","PHP","IDR","EUR","KRW","VND","MYR","CNY"];
+const rnum = x => { const v = parseFloat(String(x ?? "").trim()); return isFinite(v) && v > 0 ? v : null; };
+const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+async function fetchBotRates(env, log) {
+  let rates = {}, updated = "";
+  // 1) CSV
+  try {
+    const r = await fetch("https://rate.bot.com.tw/xrt/flcsv/0/day", { headers: { "User-Agent": UA, "Accept-Language": "zh-TW" } });
+    const cd = r.headers.get("Content-Disposition") || ""; const text = (await r.text()).replace(/^\uFEFF/, "");
+    log.push("csv " + r.status + " " + text.length);
+    for (const line of text.split(/\r?\n/)) { const cells = line.split(",").map(c => c.trim()); const cur = cells[0]; if (!RATE_CUR.includes(cur)) continue;
+      let b = cells.indexOf("本行買入"), sx = cells.indexOf("本行賣出"); if (b < 0 || sx < 0) { b = 1; sx = 11; }
+      rates[cur] = [rnum(cells[b + 1]), rnum(cells[sx + 1]), rnum(cells[b + 2]), rnum(cells[sx + 2])]; }
+    const m = cd.match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/); if (m) updated = `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]}`;
+  } catch (e) { log.push("csv err " + String(e.message || e).slice(0, 80)); }
+  // 2) 網頁表格（CSV 失敗時）
+  if (Object.values(rates).filter(v => v.some(Boolean)).length < 15) {
+    try {
+      const r = await fetch("https://rate.bot.com.tw/xrt?Lang=zh-TW", { headers: { "User-Agent": UA, "Accept-Language": "zh-TW" } });
+      const html = await r.text(); log.push("html " + r.status + " " + html.length); rates = {};
+      for (const cur of RATE_CUR) { const i = html.indexOf(`(${cur})`); if (i < 0) continue; const seg = html.slice(i, html.indexOf("</tr>", i));
+        const v = [...seg.matchAll(/data-table="本行(?:現金|即期)(?:買入|賣出)"[^>]*>\s*([\d.\-]+)\s*</g)].map(x => rnum(x[1])); if (v.length >= 4) rates[cur] = v.slice(0, 4); }
+      const t = html.match(/牌價最新掛牌時間[^0-9]*(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})/); if (t) updated = t[1].replace(/\s+/, " ");
+    } catch (e) { log.push("html err " + String(e.message || e).slice(0, 80)); }
+  }
+  const ok = Object.values(rates).filter(v => v.some(Boolean)).length; log.push("ok " + ok);
+  if (ok < 15) return null;
+  if (!updated) { const d = new Date(Date.now() + 8 * 3600e3).toISOString(); updated = d.slice(0, 10).replace(/-/g, "/") + " " + d.slice(11, 16); }
+  const data = { updatedAt: updated, source: "https://rate.bot.com.tw/xrt?Lang=zh-TW", rates };
+  const old = JSON.parse(await env.PUSH.get("rates:bot") || "null");
+  if (!old || old.updatedAt !== updated) {
+    await env.PUSH.put("rates:bot", JSON.stringify(data));
+    await env.PUSH.put("rates:h:" + updated.slice(0, 10).replace(/\//g, "-"), JSON.stringify(data), { expirationTtl: 400 * 86400 });
+  }
+  await env.PUSH.put("rates:checked", String(Date.now()));
+  return data;
+}
+// 每小時的排程：台灣時間 8–18 點之間，超過 50 分鐘沒檢查就抓一次
+async function rateCron(env) { const h = new Date(Date.now() + 8 * 3600e3).getUTCHours(); if (h < 8 || h > 18) return;
+  const last = +(await env.PUSH.get("rates:checked") || 0); if (Date.now() - last < 50 * 60e3) return; await fetchBotRates(env, []); }
 // 用 Firebase 驗證登入者身分
 async function whoIs(idToken) {
   const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken }) });
@@ -565,6 +606,14 @@ export default {
       const r1 = await resolveMap(q, t1); const r2 = await resolveMap(q, t2, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36");
       return new Response(JSON.stringify({ iphone: { result: r1, trace: t1 }, desktop: { result: r2, trace: t2 }, colo: req.cf && req.cf.colo }, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
+    if (req.method === "GET" && path === "/rates") {
+      let d = JSON.parse(await env.PUSH.get("rates:bot") || "null");
+      const last = +(await env.PUSH.get("rates:checked") || 0), h = new Date(Date.now() + 8 * 3600e3).getUTCHours();
+      if (!d || (Date.now() - last > 3 * 3600e3 && h >= 8 && h <= 18)) { try { d = (await fetchBotRates(env, [])) || d; } catch (e) {} }
+      if (!d) return json({ error: "no rates yet" }, 503, "*");
+      return new Response(JSON.stringify(d), { headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=600" } });
+    }
+    if (req.method === "GET" && path === "/rates-test") { const log = []; const d = await fetchBotRates(env, log); return new Response(JSON.stringify({ ok: !!d, updatedAt: d?.updatedAt, JPY: d?.rates?.JPY, log }, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } }); }
     if (req.method === "GET") return json({ ok: true, service: "旅帳推播", publicKey: VAPID_PUBLIC }, 200, origin);
     if (origin !== ALLOWED_ORIGIN) return json({ error: "origin" }, 403, origin);
     let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400, origin); }
@@ -628,5 +677,6 @@ export default {
   async scheduled(event, env, ctx) {
     loadKeys(env);
     if (env.FIREBASE_SA) ctx.waitUntil(dailySummary(env).catch(e => console.log("daily", e)));
+    ctx.waitUntil(rateCron(env).catch(e => console.log("rates", e)));
   }
 };
