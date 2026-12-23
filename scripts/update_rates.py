@@ -37,6 +37,10 @@ except SystemExit:
     raise
 except Exception as e:
     print("Worker 讀取失敗：", e)
+    try:
+        print("Worker 診斷：", urllib.request.urlopen(urllib.request.Request("https://tripledger-push.kao820606.workers.dev/rates-test", headers={"User-Agent": "TripLedger"}), timeout=90).read().decode()[:600])
+    except Exception as e2:
+        print("診斷失敗：", e2)
 
 req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (TripLedger rate updater)"})
 with urllib.request.urlopen(req, timeout=30) as r:
