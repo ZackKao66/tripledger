@@ -955,7 +955,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.23-rate";
+const APP_VER = "2026.12.27-st";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -2080,7 +2080,7 @@ const HELP=[
  ["invite","邀請旅伴",`<p>到旅程的「設定 › 旅伴與邀請」，把邀請傳到 LINE，會變成一張卡片。朋友點開、選個角色、輸入名字就加入了，不用註冊，而且只看得到這一趟的帳。</p><p>從 LINE 打開時，建議先點右下角選單選「以 Safari 開啟」，之後才能加入主畫面。</p>`],
  ["add","記一筆",`<p>按右下角「＋」，輸入當地金額，下方會即時換算台幣。上面的常用項目可以一鍵帶入之前記過的店家。</p><p>「大家分帳」會算進分帳；「只記自己」是私人花費，只有你看得到。</p><p>分攤方式可以選「以人平分」「以組平分」「依份數」（例如大人 2 份、小孩 1 份、沒喝酒的填 0）或「指定金額」。</p><p>畫面右上角有「掃描收據」時，可以拍收據自動帶入金額。按金額旁的 📍 貼上 Google 地圖連結，這筆就會出現在地圖上。</p><p>儲值卡（例如 Suica）建議只記「儲值」那一筆，搭車不用重複記；用信用卡儲值就選「信用卡」。</p><p>在紀錄上往左滑可以編輯、刪除，往右滑可以複製一筆。疑似重複輸入的會標示「可能重複」。沒網路時照常記帳，恢復連線後會自動同步給旅伴。</p>`],
  ["rate","匯率與手續費",`<p>現金：優先用你在錢包記錄的換匯成本，沒記錄時用臺銀「現金賣出」價。</p><p>刷卡、行動支付：用臺銀「即期賣出」價，再加國外交易手續費。多數信用卡是 1.5%，海外免手續費的卡請在「設定 › 記帳偏好」改成 0%。韓元、越南盾等沒有即期牌價的幣別，用現金買賣中價估算，實際以帳單為準。</p><p>刷卡結帳時請選「當地貨幣」。選台幣（DCC）匯率比較差，而且仍然會收手續費。</p><p>匯率表在大頭貼頁的「臺銀匯率表」。</p>`],
- ["split","分帳與結算",`<p>「分帳」頁會算出每個人付了多少、應付多少，並給出轉帳次數最少的結算建議。</p><p>情侶或家庭可以在「設定 › 分組」綁成一組，記帳時選「以組平分」，同一組只分攤一份。分帳頁可以切換「按組算」或「每人分開算」。</p><p>在大頭貼頁填好收款方式（銀行帳號、LINE Pay、街口），結算時對方可以一鍵複製轉帳資訊。付完按「已付款」，收款的人確認後就完成；還沒付的可以按「提醒」。</p><p>按錯了？在「轉帳紀錄」點右邊的 ✕ 就能撤銷，已確認收款的也可以撤銷，撤銷後會回到「尚需轉帳」。公費「已還」按錯的話，點那筆帳目改成「之後再還」。</p><p>「結算圖卡」可以傳到 LINE 群組，「複製文字」可以貼給大家，也可以匯出 Excel。</p>`],
+ ["split","分帳與結算",`<p>「分帳」頁會算出每個人付了多少、應付多少，並給出轉帳次數最少的結算建議。</p><p>情侶或家庭可以在「設定 › 分組」綁成一組，記帳時選「以組平分」，同一組只分攤一份。分帳頁可以切換「按組算」或「每人分開算」。</p><p>在大頭貼頁填好收款方式（銀行帳號、LINE Pay、街口），結算時對方可以一鍵複製轉帳資訊。付完按「已付款」，收款的人確認後就完成；還沒付的可以按「提醒」。</p><p>已經用現金或其他方式算清楚了？收款的人可以直接按那筆的「已結清」；旅程建立者也可以按「全部標記為已結清」一次結清，之後就能封存旅程。</p><p>按錯了？在「轉帳紀錄」點右邊的 ✕ 就能撤銷，已確認收款的也可以撤銷，撤銷後會回到「尚需轉帳」。公費「已還」按錯的話，點那筆帳目改成「之後再還」。</p><p>「結算圖卡」可以傳到 LINE 群組，「複製文字」可以貼給大家，也可以匯出 Excel。</p>`],
  ["kitty","公費",`<p>在「設定 › 公費」開啟並指定保管人。大家先繳一筆錢給保管人，記帳時付款人選「公費」就會從公費扣。</p><p>朋友先代墊、要公費還他：記帳時到「更多選項」選付款人，再開「由公費報銷」。保管人把錢還給他之後按「已還」，公費餘額就會扣掉。</p><p>公費金額一律以當地貨幣顯示，台幣小字是參考換算。剩不到 15% 時會提醒，旅程結束時多退少補。</p>`],
  ["cash","錢包與外幣現金",`<p>在「錢包」記下你換了多少外幣。用現金付款時會自動扣，也會用你實際換到的匯率算台幣，比牌告更準。剩不到 15% 時會提醒你再換匯或改刷卡；支出超過換匯紀錄時，代表可能有漏記的換匯。</p>`],
  ["card","信用卡對帳",`<p>刷卡金額一開始是用匯率估的。收到信用卡帳單後，到「統計 › 信用卡對帳」逐筆填入實際扣款的台幣金額，分帳和統計會立刻更新；留空就維持估算。旅程結束後，明細頁也會提醒你。</p>`],
@@ -2604,11 +2604,12 @@ function splitTab(t,C){
   <div class="eyebrow">結算建議</div><div class="sec">
     ${hint("settle","照這樣轉帳次數最少。付完按「已付款」，對方確認就完成。","margin:0 0 6px")}
     ${!t.settled&&!s.length&&C.exps.length&&C.transfers.every(e=>e.confirmed)?`<div class="note g" style="margin-top:6px">所有款項都已結清。${isOwnerOf(t)?"封存後旅程會鎖定成唯讀，避免誤改；之後仍可重新開啟。":"等待旅程建立者封存旅程。"}</div>${isOwnerOf(t)&&!S.readOnly?`<button class="btn" id="archive" style="margin-top:12px">${ic("check")}封存旅程</button>`:""}`:""}
+    ${!RO()&&isOwnerOf(t)&&(s.length||C.transfers.some(e=>!e.confirmed))?`<button class="btn line" id="settleAll" style="margin:4px 0 10px">${ic("check")}全部標記為已結清</button><div class="tiny" style="margin:-4px 2px 10px">已經用現金或其他方式算清楚了？按這裡一次結清，之後可以封存旅程。</div>`:""}
     ${(S._psShown=0,"")}${s.length?s.map(([a,b,x])=>`<div style="padding:14px 0;border-bottom:1px solid var(--line2)">
       <div class="row" style="gap:8px;flex-wrap:wrap">${av(t,a)}<span>${esc(nameOf(t,a))}</span><span class="arrow">→</span>${av(t,b)}<span>${esc(nameOf(t,b))}</span></div>
       <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><div class="grow" style="flex:1 1 150px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px"><b class="num" style="font-size:20px;font-weight:600;white-space:nowrap">${a===KITTY||b===KITTY?kmT(t,C,x):mT(t,x)}</b>${useLocal(t)?`<span class="tiny num" style="white-space:nowrap">${ntdT(x)}</span>`:""}</div>
       ${RO()||t.settled||partyMembers(t,a).includes(me)?"":`<button class="btn xs line" data-remind="${esc(a)}|${esc(b)}|${x}" style="margin-right:6px">${ic("bell")}提醒</button>`}
-      ${RO()?"":`<button class="btn xs line" data-pay="${esc(a)}|${esc(b)}|${x}">已付款</button>`}</div>
+      ${RO()?"":(partyMembers(t,b).includes(me)||isOwnerOf(t))?`<button class="btn xs" data-gotit="${esc(a)}|${esc(b)}|${x}" title="已經私下收到這筆錢">${ic("check")}已結清</button>`:`<button class="btn xs line" data-pay="${esc(a)}|${esc(b)}|${x}">已付款</button>`}</div>
       ${(()=>{ const p=partyPay(t,b); const amtS=useLocal(t)?`${a===KITTY||b===KITTY?kmT(t,C,x):mT(t,x)}（${ntdT(x)}）`:ntdT(x); return p?`<div class="payinfo"><div class="grow"><div class="tiny">${esc(p.name)} 的收款方式</div><div class="pi">${esc(p.info)}</div></div><button class="btn xs line" data-copy="${esc(p.info)}">複製帳號</button></div>
         ${partyMembers(t,a).includes(me)?`<button class="btn sm" data-copy="${esc(`轉帳給 ${p.name}：${amtS}\n${p.info}`)}" style="margin-top:8px">${ic("copy")}一鍵複製轉帳資訊</button><div class="tiny" style="margin-top:6px">複製後打開網銀或 LINE Pay 貼上，轉完回來按「已付款」</div>`:""}`
         :(partyMembers(t,b).includes(me)&&!RO()&&!(S._psShown++)?`<button class="lnk" data-paysetup style="margin-top:8px;font-size:13px">＋ 填寫我的收款方式，方便大家轉帳給你</button>`:""); })()}</div>`).join(""):`<div class="muted" style="padding:10px 0">款項已結清，無需轉帳</div>`}
@@ -4530,6 +4531,22 @@ function bindTripRest(t){
     if(!await confirmBox(`確認 ${nameOf(t,fromP)} 已付給 ${nameOf(t,toP)} ${mT(t,+x)}${useLocal(t)?`（${ntdT(+x)}）`:""}？`,"已付款",false))return;
     const e={id:uid(),kind:"transfer",from:repOf(t,fromP),to:repOf(t,toP),fromP,toP,twd:+x,date:today(),confirmed:false,createdBy:S.uid||null,createdAt:Date.now()};
     try{await Store.save(t.id,e); notify(t,"settle",`${nameOf(t,fromP)} 已付給 ${nameOf(t,toP)} ${mT(t,+x)}，請收款人確認`); toast("已記錄，等待收款人確認")}catch(_){}
+  }));
+  $$("[data-gotit]").forEach(b=>b.onclick=lock(async()=>{
+    const [fromP,toP,x]=b.dataset.gotit.split("|");
+    if(!await confirmBox(`標記 ${nameOf(t,fromP)} → ${nameOf(t,toP)} ${mT(t,+x)}${useLocal(t)?`（${ntdT(+x)}）`:""} 已結清？\n不用再等對方按「已付款」。`,"已結清",false))return;
+    const e={id:uid(),kind:"transfer",from:repOf(t,fromP),to:repOf(t,toP),fromP,toP,twd:+x,date:today(),confirmed:true,manual:true,createdBy:S.uid||null,createdAt:Date.now()};
+    try{await Store.save(t.id,e); notify(t,"settle",`${whoAmI(t)} 標記 ${nameOf(t,fromP)} → ${nameOf(t,toP)} ${mT(t,+x)} 已結清`); toast("已標記為已結清")}catch(_){}
+  }));
+  $("#settleAll")&&($("#settleAll").onclick=lock(async()=>{
+    const C2=compute(S.trips[t.id]||t), PN2=partyNet(S.trips[t.id]||t,C2,splitView(t)), sug=settlements(PN2.net), pend=C2.transfers.filter(e=>!e.confirmed);
+    const lines=sug.map(([a,b,x])=>`${nameOf(t,a)} → ${nameOf(t,b)} ${mT(t,x)}`).join("\n");
+    if(!await confirmBox(`把所有款項標記為已結清？${lines?`\n\n${lines}`:""}${pend.length?`\n\n另有 ${pend.length} 筆待確認的轉帳會一起確認。`:""}\n\n標記後旅伴會收到通知，之後可以撤銷。`,"全部結清",false))return;
+    try{
+      for(const e of pend) await Store.save(t.id,{...e,confirmed:true,confirmedAt:Date.now()});
+      for(const [a,b,x] of sug) await Store.save(t.id,{id:uid(),kind:"transfer",from:repOf(t,a),to:repOf(t,b),fromP:a,toP:b,twd:+x,date:today(),confirmed:true,manual:true,createdBy:S.uid||null,createdAt:Date.now()});
+      notify(t,"settle",`${whoAmI(t)} 已把這趟的款項全部標記為已結清`); toast("已全部結清，可以封存旅程了");
+    }catch(_){}
   }));
   $$("[data-copy]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); toast("已複製收款資訊"); }catch(e){ toast("無法複製，請長按文字手動複製"); } });
   $$("[data-paysetup]").forEach(b=>b.onclick=()=>profileSheet(true));
