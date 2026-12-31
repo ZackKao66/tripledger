@@ -850,6 +850,13 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 .hchip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:200px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pri-soft);color:var(--ink);text-align:left}
 .hchip b{font-size:13px}.hchip span{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
 .hchip.hc-in b,.hchip.hc-bag b{color:var(--ok)}.hchip.hc-out b{color:var(--warm)}
+/* 電腦版：橫向列表顯示細捲軸，並可用滾輪、拖曳捲動 */
+@media (hover:hover) and (pointer:fine){
+ .daychips,.recent,.pqs,.catrow,.hcrow,.sdays{scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab}
+ .daychips::-webkit-scrollbar,.recent::-webkit-scrollbar,.pqs::-webkit-scrollbar,.catrow::-webkit-scrollbar,.hcrow::-webkit-scrollbar,.sdays::-webkit-scrollbar{display:block;height:6px}
+ .daychips::-webkit-scrollbar-thumb,.recent::-webkit-scrollbar-thumb,.pqs::-webkit-scrollbar-thumb,.catrow::-webkit-scrollbar-thumb,.hcrow::-webkit-scrollbar-thumb,.sdays::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+ .hdrag,.hdrag *{cursor:grabbing!important;user-select:none}
+}
 </style>
 </head>
 <body>
@@ -961,7 +968,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.31-t15";
+const APP_VER = "2026.12.31-dk";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -1746,6 +1753,21 @@ function setHash(h){ try{ if(location.hash!=="#"+h) location.hash=h; }catch(e){}
 function fitHero(){ const v=document.querySelector("#hero .v"); if(!v) return; let f=34; v.style.fontSize=""; while(v.scrollWidth>v.clientWidth+1&&f>20){ f-=2; v.style.fontSize=f+"px"; } }
 function onScroll(){ const h=$("#hero"), b=$("#stickybar"); if(!h||!b) return; b.classList.toggle("on", h.getBoundingClientRect().bottom<0); }
 window.addEventListener("scroll",onScroll,{passive:true});
+/* 電腦版：滑鼠滾輪上下滾 → 橫向列表左右捲；按住拖曳也能捲 */
+(function(){ if(!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const HX=".daychips,.recent,.pqs,.catrow,.hcrow,.sdays,.tmgrid,.skinpick";
+  const can=el=>el&&el.scrollWidth>el.clientWidth+2;
+  document.addEventListener("wheel",e=>{ const el=e.target.closest&&e.target.closest(HX); if(!can(el)||e.ctrlKey) return;
+    if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)) return; const max=el.scrollWidth-el.clientWidth;
+    if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max-1)) return;
+    el.scrollLeft+=e.deltaY; e.preventDefault(); },{passive:false});
+  let drag=null;
+  document.addEventListener("mousedown",e=>{ if(e.button!==0) return; const el=e.target.closest&&e.target.closest(HX); if(!can(el)) return; drag={el,x:e.clientX,sl:el.scrollLeft,moved:false}; });
+  document.addEventListener("mousemove",e=>{ if(!drag) return; const dx=e.clientX-drag.x; if(!drag.moved&&Math.abs(dx)>5){ drag.moved=true; drag.el.classList.add("hdrag"); } if(drag.moved){ drag.el.scrollLeft=drag.sl-dx; e.preventDefault(); } });
+  document.addEventListener("mouseup",()=>{ if(!drag) return; const d=drag; drag=null; d.el.classList.remove("hdrag");
+    if(d.moved){ const stop=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",stop,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",stop,true),50); } });
+})();
+
 /* iPhone 主畫面 App：從相機、相簿、鍵盤或背景回來時，底部選單偶爾會卡在畫面中間。這裡強制重新定位。 */
 function fixFixed(){ const go=()=>{ const y=window.scrollY; window.scrollTo(window.scrollX,y+1); window.scrollTo(window.scrollX,y);
     const n=document.querySelector(".bnav"); if(n){ n.style.display="none"; void n.offsetHeight; n.style.display=""; } };
