@@ -844,6 +844,12 @@ input,select,textarea,.inp,.inp.sm,.fbar .inp,.fpanel select,.cursel{font-size:1
 .hpm button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1.5px solid transparent;font-size:13px;font-weight:600}
 .hpm button svg.i{width:15px;height:15px}.hpm button b{font-weight:700}
 .hpm button.on{border-color:currentColor}
+.hchips{margin:10px 0 2px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.hct{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin-bottom:10px}.hct svg.i{width:16px;height:16px}
+.hcrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.hcrow::-webkit-scrollbar{display:none}
+.hchip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:200px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pri-soft);color:var(--ink);text-align:left}
+.hchip b{font-size:13px}.hchip span{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
+.hchip.hc-in b,.hchip.hc-bag b{color:var(--ok)}.hchip.hc-out b{color:var(--warm)}
 </style>
 </head>
 <body>
@@ -955,7 +961,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.27-st";
+const APP_VER = "2026.12.31-hc";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -3691,6 +3697,7 @@ function planTab(t){
       <button class="pdmode ${(t.dayMode||{})[day]?"own":""}" id="pdMode" title="${(t.dayMode||{})[day]?"這天單獨設定":"整趟設定"}">${ic((TMODES.find(x=>x[0]===TM)||TMODES[0])[2])}${TM?(TMODES.find(x=>x[0]===TM)||TMODES[0])[1]:"自動"}</button>
       ${geo.length?`<button class="pdic ${mapPrefs().on?"on":""}" id="pMapT" aria-label="地圖">${ic("map")}</button>`:""}${items.length?`<button class="pdic" id="pExport" aria-label="匯出">${ic("sharei")}</button>`:""}</div>
     ${lateN?`<div class="plate">${ic("alert")}<span>有 ${lateN} 段行程時間太趕，可以調整時間或停留長度</span></div>`:""}
+    ${RO()?"":hotelChips(t,day,items)}
     ${isToday&&nextId?nextCard(t,items,nextId,nowM,LG,hSP):""}
     ${(()=>{ const w=weatherFor(t); const x=w&&w.days[day]; return x&&x.rain>=50?`<div class="pumb">${ic("umb")}降雨機率高，記得帶傘</div>`:""; })()}`:""}
   ${geo.length&&mapPrefs().on?`<div class="pmapwrap ${pmapMin()?"min":""}"><div id="pmapSlot" class="pmap"></div>
@@ -3703,7 +3710,26 @@ function planTab(t){
   <div style="height:70px"></div>
   ${!ds[0]?`<div class="tiny" style="margin-top:10px">在「設定 › 旅程資訊」填入出發與回國日期，就能按天排行程。</div>`:""}`;
 }
+/* 入住、退房、換飯店的日子：行程上方直接列出「Check-out／放行李／Check-in」，點一下就加入 */
+function hotelDayActs(t,day){ const out=[]; if(!day||!/^\d{4}-/.test(day)) return out;
+  for(const h of staysOf(S.trips[t.id]||t)){ const co=addDays(h.checkin,Math.max(1,+h.nights||1)); if(day===co) out.push([h,"out"]); if(day===h.checkin){ out.push([h,"bag"]); out.push([h,"in"]); } }
+  return out; }
+function hotelChips(t,day,items){ const acts=hotelDayActs(t,day); if(!acts.length) return "";
+  const has=(h,a)=>(items||[]).some(p=>p.cat==="hotel"&&p.act===a&&String(p.name||"").includes(h.name));
+  const left=acts.filter(([h,a])=>!has(h,a)); if(!left.length) return "";
+  const hs=[...new Set(acts.map(([h])=>h.id))].length, sw=acts.some(x=>x[1]==="out")&&acts.some(x=>x[1]==="in");
+  return `<div class="hchips"><div class="hct">${ic("hotel")}<span>${sw?"今天換飯店":acts.some(x=>x[1]==="in")?"今天入住":"今天退房"}，點一下加入行程</span></div><div class="hcrow">${left.map(([h,a])=>`<button class="hchip hc-${a}" data-hca="${esc(h.id)}|${a}"><b>${hactN(a)}</b><span>${esc(h.name)}</span></button>`).join("")}</div></div>`; }
+function hotelActPreset(h,a){ return {name:`${hactN(a)}・${h.name}`.slice(0,40),geo:h.geo||null,place:h.place||null,cat:"hotel",act:a,stay:{bag:15,in:30,out:15,rest:60}[a]}; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-hca]"); if(!b||!S.tripId||RO()) return; const t=S.trips[S.tripId]; const [id,a]=b.dataset.hca.split("|"); const h=staysOf(t).find(x=>x.id===id); if(h) planSheet(t,null,curPlanDay(t),hotelActPreset(h,a)); });
 function hotelActSheet(t,h,day,kind){
+  const dayActs=hotelDayActs(t,day);
+  if(dayActs.length&&[...new Set(dayActs.map(([x])=>x.id))].length>1){ /* 換飯店那天：兩間飯店的選項一起列出 */
+    const sub={bag:"抵達後先寄放行李，再出去玩",in:"辦理入住，拿房卡",out:"退房，記得帶齊東西"};
+    openSheet(`<h3>${ic("hotel")} 今天換飯店</h3><div class="sec-d">選一個加入今天的行程，會算出前後的交通時間。</div>
+      <div class="sec tight">${dayActs.map(([x,a])=>`<div class="prow" data-hca="${esc(x.id)}|${a}" style="cursor:pointer">${pcIcon("hotel")}<div class="grow" style="min-width:0;flex:1 1 0"><div style="font-weight:600">${hactN(a)}・${esc(x.name)}</div><div class="tiny">${sub[a]}</div></div>${ic("chev")}</div>`).join("")}</div>
+      <button class="btn line" id="haEdit" style="margin-top:16px">編輯住宿資料</button>
+      <button class="btn line" style="margin-top:10px" onclick="closeSheet()">取消</button>`);
+    $("#haEdit").onclick=()=>staysSheet(t); return; }
   const ci=h.checkin, co=addDays(h.checkin,h.nights||1);
   const acts=day===ci?["bag","in","rest"]:day===co?["out","bag"]:["rest","bag"];
   const sub={bag:"抵達後先寄放行李，再出去玩",in:"辦理入住，拿房卡",out:"退房，記得帶齊東西",rest:"中途回飯店休息一下"};
