@@ -961,7 +961,7 @@ function makeDB(){
 
 /* ===================== 常數 ===================== */
 const APP_URL = location.origin+location.pathname;
-const APP_VER = "2026.12.31-hc";
+const APP_VER = "2026.12.31-t15";
 const KITTY = "__kitty";
 // 臺灣銀行牌告（備援；雲端版讀取每日更新的牌告）[現金買入, 現金賣出, 即期買入, 即期賣出]
 const BOT_FALLBACK = {updatedAt:"2026/11/15 09:25", rates:{
@@ -3145,7 +3145,7 @@ function aiSheet(t,keep){
     <div id="aiSty">${AI_STY.map(x=>`<button class="chip ${P.styles.includes(x)?"on":""}" data-asy="${x}">${x}</button>`).join("")}</div>
     <label class="l">步調</label>
     <div class="seg s3" id="aiPace">${["悠閒","剛好","緊湊"].map(x=>`<button data-apc="${x}" class="${P.pace===x?"on":""}">${x}</button>`).join("")}</div>
-    <div class="row" style="gap:10px;margin-top:4px"><div class="grow"><label class="l">出門時間</label><input class="inp num" type="time" id="aiS" value="${esc(P.start)}"></div><div class="grow"><label class="l">回飯店時間</label><input class="inp num" type="time" id="aiE" value="${esc(P.end)}"></div></div>
+    <div class="row" style="gap:10px;margin-top:4px"><div class="grow"><label class="l">出門時間</label>${timeSel("aiS",P.start,"")}</div><div class="grow"><label class="l">回飯店時間</label>${timeSel("aiE",P.end,"")}</div></div>
     <label class="l">住宿或出發區域（選填）</label><input class="inp" id="aiH" maxlength="60" placeholder="例如：那霸國際通附近" value="${esc(P.hotel||"")}">
     ${wishN?`<div class="row" style="margin-top:14px"><div class="grow"><div style="font-weight:500">優先排入想去清單</div><div class="tiny">清單裡有 ${wishN} 個地點</div></div><button class="toggle ${P.useWish?"on":""}" id="aiW" aria-label="優先排入想去清單"></button></div>`:""}
     <label class="l">其他需求（選填）</label><textarea class="inp" id="aiN" rows="2" maxlength="200" placeholder="例如：有長輩同行不要走太多路、想吃燒肉、下午想去海邊" style="resize:none;height:auto;min-height:0;padding-top:12px;padding-bottom:12px;line-height:1.5">${esc(P.note||"")}</textarea>
@@ -3391,10 +3391,10 @@ function carSheet(t,old,back,pre){
   openSheet(`<h3>${old?.id?"編輯租車":"新增租車"}</h3>
     <label class="l" style="margin-top:0">租車公司</label><input class="inp" id="crCo" maxlength="30" placeholder="例如：OTS、TIMES、ORIX、TOYOTA" value="${esc(c.co||"")}">
     <div class="sec" style="padding:14px 14px 16px;margin-top:14px"><div style="font-weight:700;display:flex;gap:8px;align-items:center">${ic("car")}取車</div>
-      <div class="row" style="gap:10px"><div class="grow" style="flex:3;min-width:0"><label class="l">日期</label><select class="inp" id="crPD">${dOpt(c.pick.date)}</select></div><div class="grow" style="flex:2;min-width:0"><label class="l">時間</label><input class="inp num" type="time" id="crPT" value="${esc(c.pick.time||"")}"></div></div>
+      <div class="row" style="gap:10px"><div class="grow" style="flex:3;min-width:0"><label class="l">日期</label><select class="inp" id="crPD">${dOpt(c.pick.date)}</select></div><div class="grow" style="flex:2;min-width:0"><label class="l">時間</label>${timeSel("crPT",c.pick.time||"","未定")}</div></div>
       <label class="l">取車地點</label>${loc("P")}</div>
     <div class="sec" style="padding:14px 14px 16px;margin-top:12px"><div style="font-weight:700;display:flex;gap:8px;align-items:center">${ic("car")}還車</div>
-      <div class="row" style="gap:10px"><div class="grow" style="flex:3;min-width:0"><label class="l">日期</label><select class="inp" id="crDD">${dOpt(c.drop?.date)}</select></div><div class="grow" style="flex:2;min-width:0"><label class="l">時間</label><input class="inp num" type="time" id="crDT" value="${esc(c.drop?.time||"")}"></div></div>
+      <div class="row" style="gap:10px"><div class="grow" style="flex:3;min-width:0"><label class="l">日期</label><select class="inp" id="crDD">${dOpt(c.drop?.date)}</select></div><div class="grow" style="flex:2;min-width:0"><label class="l">時間</label>${timeSel("crDT",c.drop?.time||"","未定")}</div></div>
       <label class="row" style="gap:8px;margin-top:12px;cursor:pointer"><input type="checkbox" id="crSame" ${!old||(c.drop?.name||"")===(c.pick?.name||"")?"checked":""} style="width:20px;height:20px">還車地點和取車相同</label>
       <div id="crDBox"><label class="l">還車地點</label>${loc("D")}</div><div class="tiny num" id="crLen" style="margin-top:10px"></div></div>
     <details class="bkbox" ${old?.code||old?.url?"open":""}><summary>${ic("receipt")}預約資訊<small>${old?.code||old?.url?"已填":"選填"}</small></summary><div class="body">
@@ -3892,6 +3892,10 @@ function playWalk(){
 const parseMapLink=u=>{ const m=String(u||"").match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(u||"").match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||String(u||"").match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i); return m?{lat:+m[1],lng:+m[2]}:null; };
 const HACTS=[["","一般"],["bag","放行李"],["in","Check-in"],["out","Check-out"],["rest","回飯店休息"]];
 const hactN=a=>(HACTS.find(x=>x[0]===a)||["",""])[1];
+/* 時間下拉：每 15 分鐘一格（iPhone 的時間轉盤會一分鐘一分鐘轉，太細） */
+function timeSel(id,val,empty,attrs=""){ val=String(val||""); const opts=[]; for(let m=0;m<1440;m+=15) opts.push(fromMinExact(m));
+  if(val&&!opts.includes(val)){ opts.push(val); opts.sort(); }
+  return `<select class="inp num" id="${id}" ${attrs}>${empty?`<option value="" ${val?"":"selected"}>${empty}</option>`:""}${opts.map(o=>`<option value="${o}" ${o===val?"selected":""}>${o}</option>`).join("")}</select>`; }
 function planSheet(t,old,preDay,pre){
   const ds=planDays(t); const P=old||pre||null; const st={geo:P?.geo||null,place:P?.place||null,cat:P?.cat||null,catTouched:!!P?.cat,timeTouched:!!old?.time,res:null,q:"",act:P?.act||""};
   openSheet(`<h3>${old?"編輯地點":"新增地點"}</h3>
@@ -3901,7 +3905,7 @@ function planSheet(t,old,preDay,pre){
     <div id="plActBox"><label class="l">在飯店要做什麼</label><div class="seg" id="plAct" style="flex-wrap:wrap">${HACTS.map(([k,n])=>`<button type="button" data-act="${k}">${n}</button>`).join("")}</div></div>
     <label class="l">日期</label><select class="inp" id="plDay">${old?.day&&old.day!=="wish"&&!ds.includes(old.day)?`<option value="${esc(old.day)}" selected>${esc(old.day.slice(5).replace("-","/"))}（不在旅程日期內）</option>`:""}<option value="wish" ${(old?.day||preDay||S.planDay)==="wish"?"selected":""}>♡ 想去清單（還沒決定哪天）</option>${ds[0]?ds.map((d,i)=>`<option value="${d}" ${(old?.day||preDay||S.planDay)===d?"selected":""}>${esc(dayLabel(t,d))}</option>`).join(""):`<option value="" ${(old?.day||preDay||S.planDay)!=="wish"?"selected":""}>行程</option>`}</select>
     <div class="row" style="gap:10px">
-      <div class="grow" style="flex:1"><label class="l">時間</label><input class="inp" id="plTime" type="time" value="${esc(old?.time||"")}"></div>
+      <div class="grow" style="flex:1"><label class="l">時間</label>${timeSel("plTime",old?.time||"","未定")}</div>
       <div class="grow" style="flex:1"><label class="l">停留</label><select class="inp" id="plStay">${STAYS.map(([v,n])=>`<option value="${v}" ${(P?.stay||0)===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
     <div class="tiny" id="plHint" style="margin-top:6px"></div>
     <label class="l">營業時間（選填）</label>
@@ -3997,7 +4001,7 @@ function planSheet(t,old,preDay,pre){
   $$("[data-pc]").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.pc; st.catTouched=true; drawCat(); if(st.geo) drawGeo(); });
   $("#plName").addEventListener("paste",()=>setTimeout(()=>{ const v=$("#plName").value, u=urlIn(v); if(!u) return; const pre0=old?.name||pre?.name||""; const txt=pre0&&v.startsWith(pre0)?v.slice(pre0.length):v; $("#plName").value=pre0; st.geo=null; st.place=null; st.autoName=true; if(!st.act) st.catTouched=false; drawGeo(); const q=$("#plQ"); if(q){ q.value=u; st.q=u; } toast("讀取 Google 地圖連結…"); search(txt); },50));
   $("#plName").oninput=()=>{ st.autoName=false; if(!st.catTouched&&!st.geo){ const g=guessCat($("#plName").value,null); if(g!=="other"){ st.cat=g; drawCat(); } } };
-  $("#plTime").oninput=()=>{ st.timeTouched=true; suggest(); };
+  $("#plTime").onchange=()=>{ st.timeTouched=true; suggest(); };
   const wishUI=()=>{ const w=dayOf()==="wish"; const r=$("#plTime")?.closest(".row"); if(r) r.style.display=w?"none":""; const h=$("#plHint"); if(h&&w) h.textContent=""; const b=$("#plSave"); if(b&&!old) b.textContent=w?"加入想去清單":"加入行程"; };
   $("#plDay")&&($("#plDay").onchange=()=>{ wishUI(); if(dayOf()!=="wish") suggest(); hPrev(); }); wishUI();
   $("#plSave").onclick=lock(async()=>{
